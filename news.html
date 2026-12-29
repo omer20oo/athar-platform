@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>أخبار السودان — مؤسسة أثر</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7}
+.nav{position:sticky;top:0;z-index:30;background:rgba(22,30,58,.97);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 5vw}
+.nav img{height:30px}
+.nav a{color:#C7D0E8;text-decoration:none;margin-inline-start:20px;font-weight:700;font-size:.95rem}
+.nav a:hover{color:#fff}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:60px 5vw 70px;text-align:center}
+.hero .eyebrow{color:var(--coral);font-weight:800;letter-spacing:.05em;margin-bottom:10px}
+.hero h1{font-size:2.4rem;font-weight:800;margin-bottom:10px}
+.hero p{color:#C7D0E8;max-width:620px;margin:0 auto;font-size:1.05rem}
+.wrap{max-width:1080px;margin:0 auto;padding:36px 5vw 80px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--gray);padding:8px 16px;border-radius:999px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:.15s}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.art{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
+.art:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(22,30,58,.12)}
+.art .cover{height:150px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:800}
+.art .body{padding:20px;display:flex;flex-direction:column;flex:1}
+.office-tag{display:inline-block;align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:800;margin-bottom:10px}
+.art h3{font-size:1.15rem;margin-bottom:8px}
+.art p{color:var(--gray);font-size:.95rem;flex:1}
+.art .date{color:#9aa3b2;font-size:.82rem;margin-top:12px}
+.empty{grid-column:1/-1;text-align:center;color:var(--gray);padding:60px 0}
+.foot{background:var(--navy);color:#9aa3b2;text-align:center;padding:26px;font-size:.88rem}
+.foot a{color:var(--coral);text-decoration:none}
+@media(max-width:600px){.hero h1{font-size:1.8rem}.nav a{margin-inline-start:12px;font-size:.85rem}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="index.html"><img src="assets/img/logo-light.png" alt="أثر"></a>
+  <div><a href="index.html">الرئيسية</a><a href="news.html" style="color:#fff">الأخبار</a><a href="app/">دخول الفريق</a></div>
+</nav>
+
+<header class="hero">
+  <div class="eyebrow">مركز الأخبار</div>
+  <h1>أخبار السودان</h1>
+  <p>تغطية ومستجدات من مكاتب مؤسسة أثر — يحدّثها فريق الإعلام مباشرة.</p>
+</header>
+
+<main class="wrap">
+  <div class="filters" id="filters"><button class="chip active" data-f="all">الكل</button></div>
+  <div class="feed" id="feed"><div class="empty">… جارِ تحميل الأخبار</div></div>
+</main>
+
+<footer class="foot">مؤسسة أثر — مكتب الإعلام والاتصال · <a href="https://instagram.com/atharsdn" id="ig">@atharsdn</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/supa.js"></script>
+<script>
+const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+let ALL=[], activeFilter='all';
+function render(){
+  const feed=document.getElementById('feed');
+  const list=activeFilter==='all'?ALL:ALL.filter(p=>p.offices&&p.offices.slug===activeFilter);
+  if(!list.length){feed.innerHTML='<div class="empty">لا توجد أخبار في هذا القسم بعد.</div>';return;}
+  feed.innerHTML=list.map(p=>{
+    const o=p.offices||{}; const c=o.color||'#2D6CDF';
+    const d=new Date(p.created_at).toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
+    const cover=p.cover_url?`<img src="${esc(p.cover_url)}" alt="" style="width:100%;height:100%;object-fit:cover">`:'📰';
+    return `<article class="art"><div class="cover" style="background:linear-gradient(135deg,${c},var(--navy))">${cover}</div>
+      <div class="body"><span class="office-tag" style="background:${c}22;color:${c}">${esc(o.name_ar||'أثر')}</span>
+      <h3>${esc(p.title)}</h3><p>${esc((p.body||'').slice(0,180))}${(p.body||'').length>180?'…':''}</p>
+      <div class="date">${d}</div></div></article>`;
+  }).join('');
+}
+(async function(){
+  try{
+    ALL=await Athar.publishedPosts(60);
+    // أزرار التصنيف حسب المكاتب التي لها أخبار
+    const offs={};
+    ALL.forEach(p=>{if(p.offices)offs[p.offices.slug]=p.offices;});
+    const fil=document.getElementById('filters');
+    Object.values(offs).forEach(o=>{
+      const b=document.createElement('button');b.className='chip';b.dataset.f=o.slug;b.textContent=o.name_ar;
+      fil.appendChild(b);
+    });
+    fil.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+      document.querySelectorAll('#filters .chip').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');activeFilter=b.dataset.f;render();});
+    render();
+    const links=await Athar.socialLinks(); const ig=links.find(l=>l.platform==='instagram');
+    if(ig) document.getElementById('ig').href=ig.url;
+  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">تعذّر تحميل الأخبار الآن.</div>'; }
+})();
+</script>
+</body>
+</html>

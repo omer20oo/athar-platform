@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
 <title>منصّة أثر — لوحة الفرق</title>
 <link rel="stylesheet" href="../assets/theme.css">
 <style>
@@ -186,6 +188,10 @@ async function doAuth(){
 async function enterApp(){
   const p=await Athar.myProfile();
   if(!p){ showErr('لم يُعثر على الملف الشخصي'); return; }
+  if(!p.is_active && p.app_role==='member'){
+    showErr('حسابك قيد المراجعة من الأدمن ⏳ — ستدخل بعد الموافقة.');
+    await Athar.signOut(); return;
+  }
   state.id=p.id; state.name=p.full_name; state.role=p.app_role;
   state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب';
   document.getElementById('login').classList.add('hidden');
@@ -274,16 +280,22 @@ files: async()=>{
 admin: async()=>{
   const offices=await Athar.offices();
   const { data:profiles }=await sb.from('profiles').select('*, offices(name_ar)').order('created_at',{ascending:false});
+  const pending=(profiles||[]).filter(p=>!p.is_active);
+  const pendingCard=pending.length?`<div class="card" style="margin-bottom:20px;border-color:var(--warn)">
+    <h4 style="margin-bottom:12px">⏳ حسابات قيد المراجعة (${pending.length})</h4>
+    ${pending.map(p=>`<div class="log-row"><span style="font-weight:800">${esc(p.full_name)}</span><span class="tag t-gray">${p.offices?esc(p.offices.name_ar):'بدون مكتب'}</span><button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="activateUser('${p.id}')">موافقة ✓</button></div>`).join('')}
+  </div>`:'';
   return `<div class="page"><h3 class="ptitle">لوحة الأدمن</h3><p class="psub">المكاتب والأعضاء والصلاحيات</p>
     <div class="grid g4" style="margin-bottom:20px">
       <div class="card stat"><div class="ic">🏢</div><div class="n">${offices.length}</div><div class="l">مكاتب</div></div>
       <div class="card stat"><div class="ic">👤</div><div class="n">${(profiles||[]).length}</div><div class="l">عضو</div></div>
       <div class="card stat"><div class="ic">🟢</div><div class="n">${(profiles||[]).filter(p=>p.is_active).length}</div><div class="l">نشط</div></div>
-      <div class="card stat"><div class="ic">🛡️</div><div class="n">${(profiles||[]).filter(p=>p.app_role!=='member').length}</div><div class="l">أدمن</div></div>
+      <div class="card stat"><div class="ic">⏳</div><div class="n">${pending.length}</div><div class="l">قيد المراجعة</div></div>
     </div>
-    <div class="card"><h4 style="margin-bottom:12px">الأعضاء</h4><table>
+    ${pendingCard}
+    <div class="card"><h4 style="margin-bottom:12px">كل الأعضاء</h4><table>
       <tr><th>الاسم</th><th>المكتب</th><th>الصلاحية</th><th>الحالة</th></tr>
-      ${(profiles||[]).map(p=>`<tr><td style="font-weight:800">${esc(p.full_name)}</td><td>${p.offices?esc(p.offices.name_ar):'—'}</td><td><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td><span class="tag ${p.is_active?'t-green':'t-gray'}">${p.is_active?'نشط':'موقوف'}</span></td></tr>`).join('')}
+      ${(profiles||[]).map(p=>`<tr><td style="font-weight:800">${esc(p.full_name)}</td><td>${p.offices?esc(p.offices.name_ar):'—'}</td><td><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td><span class="tag ${p.is_active?'t-green':'t-amber'}">${p.is_active?'نشط':'قيد المراجعة'}</span></td></tr>`).join('')}
     </table></div></div>`;
 },
 security: async()=>{
@@ -317,6 +329,13 @@ async function uploadFile(){
   const s=document.getElementById('fl-status'); s.textContent='… جارِ الرفع';
   try{ await Athar.uploadFile(f,state.office_id,state.id,document.getElementById('fl-title').value.trim()); await Athar.log('file','رفع ملف: '+f.name); go('files'); }
   catch(e){ s.textContent='تعذّر الرفع: '+e.message; }
+}
+async function activateUser(id){
+  if(!confirm('الموافقة على هذا الحساب؟')) return;
+  const { error }=await sb.from('profiles').update({is_active:true}).eq('id',id);
+  if(error){ alert('تعذّر: '+error.message); return; }
+  await Athar.log('activate','تفعيل حساب عضو');
+  go('admin');
 }
 /* ----- chat ----- */
 let chatSub=null;
