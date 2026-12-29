@@ -205,6 +205,25 @@ async function openNotif(id,link){
   else if(link){ go(link); } else go('notif');
 }
 async function markAllNotifs(){ try{ await Athar.markAllRead(); }catch(e){} refreshNotifBadge(); go('notif'); }
+// تفعيل تنبيهات الجوال (Web Push) لإشعارات الفريق من داخل اللوحة
+const VAPID_PUB='BFF54ojid3Ou2PcAMJbZy-CuuhUIaGAo81tMvRz_iJc0tKZxE6aHlLeSZt1JSx8_JNVJZ2IGzUugspuvM1cu_I4';
+function _u8(b64){const pad='='.repeat((4-b64.length%4)%4);const s=(b64+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(s),a=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)a[i]=raw.charCodeAt(i);return a;}
+async function enablePush(){
+  const st=document.getElementById('push-st');
+  const set=(t,ok)=>{ if(st){ st.textContent=t; st.style.color=ok?'#1E9E5A':'var(--gray)'; } };
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){ set('متصفحك لا يدعم الإشعارات.'); return; }
+  try{
+    const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+    await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:_u8(VAPID_PUB)});
+    if(Notification.permission!=='granted'){ set('الإشعارات محظورة — فعّلها من إعدادات المتصفح للموقع.'); return; }
+    const j=sub.toJSON();
+    const {error}=await sb.rpc('save_push_subscription',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_news:true,p_office_ids:null,p_messages:true,p_ua:navigator.userAgent.slice(0,200)});
+    if(error) throw error;
+    set('تم تفعيل تنبيهات الجوال ✓ — بتوصلك الإشعارات حتى واللوحة مقفولة.',true);
+  }catch(e){ set(Notification.permission==='denied'?'الإشعارات محظورة — فعّلها من إعدادات المتصفح للموقع.':'تعذّر التفعيل، حاول مجدداً.'); }
+}
 
 function toggleMode(){
   signupMode=!signupMode;
@@ -304,7 +323,11 @@ notif: async()=>{
   const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',system:'🔔'}[t]||'🔔');
   refreshNotifBadge();
   return `<div class="page"><h3 class="ptitle">الإشعارات 🔔</h3><p class="psub">${unread?unread+' غير مقروء':'كل شي مقروء'}</p>
-    ${unread?`<div style="display:flex;justify-content:flex-start;margin-bottom:14px"><button class="btn btn-sm" style="background:var(--snow)" onclick="markAllNotifs()">تعليم الكل كمقروء ✓</button></div>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">
+      ${unread?`<button class="btn btn-sm" style="background:var(--snow)" onclick="markAllNotifs()">تعليم الكل كمقروء ✓</button>`:''}
+      <button class="btn btn-sm" style="background:var(--snow)" onclick="enablePush()">🔔 فعّل تنبيهات الجوال</button>
+      <span id="push-st" style="font-size:.85rem;color:var(--gray)"></span>
+    </div>
     ${list.length?list.map(n=>`<div class="card" style="margin-bottom:10px;cursor:pointer;${n.is_read?'':'border-inline-start:4px solid var(--blue)'}" onclick="openNotif('${n.id}','${esc(n.link||'')}')">
       <div style="display:flex;gap:14px;align-items:flex-start">
         <div style="font-size:1.5rem;line-height:1">${ic(n.type)}</div>
