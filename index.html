@@ -134,12 +134,13 @@ html[dir=ltr] .ocard:hover .go svg{transform:translateX(5px)}
 
 /* من نحن */
 .about{background:var(--snow);transition:background .25s}
-.about .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
-.vcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;position:relative;overflow:hidden;transition:background .25s,border-color .25s}
-.vcard .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px;color:#fff}
-.vcard .ic svg{width:26px;height:26px}
-.vcard h3{font-size:1.35rem;margin-bottom:10px}
-.vcard p{color:var(--gray);font-size:1.02rem}
+.about-body{max-width:780px}
+.about-body p{color:var(--gray);font-size:1.08rem;line-height:1.95;margin-bottom:16px}
+.about-areas-h{color:var(--ink);font-weight:600;margin-top:4px}
+.about-areas{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:11px 26px;margin:16px 0 26px;padding:0}
+.about-areas li{position:relative;padding-inline-start:20px;color:var(--ink);font-size:1rem;line-height:1.5}
+.about-areas li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.about-close{color:var(--ink);font-weight:600;font-size:1.14rem;line-height:1.8;border-inline-start:3px solid var(--gold);padding-inline-start:16px;margin-top:24px}
 
 /* التذييل */
 .foot{background:var(--navy);color:#9FB4C8;padding:52px 0 28px}
@@ -185,7 +186,7 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
   .hero{padding:68px 0 76px}
   .hero h1{font-size:2.3rem}
   .hero p{font-size:1.08rem}
-  .about .grid{grid-template-columns:1fr}
+  .about-areas{grid-template-columns:1fr}
   .contact-grid{grid-template-columns:1fr}
   .cform .frow{grid-template-columns:1fr}
   .stats{gap:30px}
@@ -280,19 +281,23 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
   <div class="wrap">
     <div class="sec-head">
       <h2 class="sec-title" data-i18n="about_title">من نحن</h2>
-      <p class="lead" data-i18n="about_lead">مؤسسة مدنية سودانية تؤمن بأن التغيير يبدأ من العمل المنظّم والمعرفة والمشاركة.</p>
+      <p class="lead" data-i18n="about_lead">من جذورنا نصنع أثراً.</p>
     </div>
-    <div class="grid">
-      <div class="vcard">
-        <div class="ic" style="background:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
-        <h3 data-i18n="vision_h">رؤيتنا</h3>
-        <p data-i18n="vision_p">سودان تسوده قيم الوعي والعدالة والاستدامة، ويشارك فيه الجميع في صناعة المستقبل.</p>
-      </div>
-      <div class="vcard">
-        <div class="ic" style="background:var(--navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 11 11 8.5 15.5 13 13"/></svg></div>
-        <h3 data-i18n="mission_h">رسالتنا</h3>
-        <p data-i18n="mission_p">العمل عبر مكاتب متخصّصة في البحث والتوعية والمناصرة وبناء القدرات، لإحداث أثرٍ ملموس ومستدام.</p>
-      </div>
+    <div class="about-body">
+      <p data-i18n="about_p1">نحن مؤسسة مدنية شبابية مستقلة، نؤمن بأن التغيير الحقيقي يبدأ بالوعي والمعرفة، ويتحقق بالعمل والمبادرة والمشاركة المجتمعية.</p>
+      <p data-i18n="about_p2">نسعى إلى بناء مساحة تجمع الشباب، وتمنحهم فرصة للتعلم والمشاركة وصناعة الأفكار وتحويلها إلى مبادرات ذات أثر حقيقي في المجتمع.</p>
+      <p class="about-areas-h" data-i18n="about_areas_h">نهتمّ بعددٍ من المجالات، أبرزها:</p>
+      <ul class="about-areas">
+        <li data-i18n="area_rights">حقوق الإنسان وتعزيز الكرامة والمواطنة المتساوية</li>
+        <li data-i18n="area_civic">نشر الوعي المدني والديمقراطي</li>
+        <li data-i18n="area_knowledge">المعرفة والبحث والحوار المجتمعي</li>
+        <li data-i18n="area_culture">الثقافة والفنون والإبداع</li>
+        <li data-i18n="area_training">تدريب الشباب وبناء قدراتهم</li>
+        <li data-i18n="area_community">المبادرات المجتمعية والتنمية المستدامة</li>
+        <li data-i18n="area_environment">البيئة وقضايا المناخ</li>
+      </ul>
+      <p data-i18n="about_p3">نؤمن أن الشباب ليسوا مجرد مستفيدين من التغيير، بل شركاء أساسيون في صناعته، وأن الأثر لا يُقاس بحجم الشعارات، بل بما نتركه من نتائج حقيقية.</p>
+      <p class="about-close" data-i18n="about_close">أثر ليست مجرد اسم، بل فكرة نطمح أن تتحول إلى عمل مستمر وبصمة تبقى.</p>
     </div>
   </div>
 </section>
@@ -361,9 +366,13 @@ const I18N={
   off_title:"مكاتب المؤسسة",off_lead:"فرق متخصّصة، لكلٍّ منها صفحتها ومجال عملها — تعمل معاً تحت مظلّة أثر.",off_loading:"… جارِ التحميل",off_error:"تعذّر تحميل المكاتب.",off_go:"عرض الصفحة",
   news_title:"آخر الأخبار",news_lead:"كل ما تنشره المكاتب يظهر هنا مباشرة.",news_all:"كل أخبار السودان",news_loading:"… جارِ التحميل",news_empty:"لا أخبار بعد.",
   join_h:"كن جزءاً من الأثر",join_p:"تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.",join_btn:"انضم إلينا الآن",
-  about_title:"من نحن",about_lead:"مؤسسة مدنية سودانية تؤمن بأن التغيير يبدأ من العمل المنظّم والمعرفة والمشاركة.",
-  vision_h:"رؤيتنا",vision_p:"سودان تسوده قيم الوعي والعدالة والاستدامة، ويشارك فيه الجميع في صناعة المستقبل.",
-  mission_h:"رسالتنا",mission_p:"العمل عبر مكاتب متخصّصة في البحث والتوعية والمناصرة وبناء القدرات، لإحداث أثرٍ ملموس ومستدام.",
+  about_title:"من نحن",about_lead:"من جذورنا نصنع أثراً.",
+  about_p1:"نحن مؤسسة مدنية شبابية مستقلة، نؤمن بأن التغيير الحقيقي يبدأ بالوعي والمعرفة، ويتحقق بالعمل والمبادرة والمشاركة المجتمعية.",
+  about_p2:"نسعى إلى بناء مساحة تجمع الشباب، وتمنحهم فرصة للتعلم والمشاركة وصناعة الأفكار وتحويلها إلى مبادرات ذات أثر حقيقي في المجتمع.",
+  about_areas_h:"نهتمّ بعددٍ من المجالات، أبرزها:",
+  area_rights:"حقوق الإنسان وتعزيز الكرامة والمواطنة المتساوية",area_civic:"نشر الوعي المدني والديمقراطي",area_knowledge:"المعرفة والبحث والحوار المجتمعي",area_culture:"الثقافة والفنون والإبداع",area_training:"تدريب الشباب وبناء قدراتهم",area_community:"المبادرات المجتمعية والتنمية المستدامة",area_environment:"البيئة وقضايا المناخ",
+  about_p3:"نؤمن أن الشباب ليسوا مجرد مستفيدين من التغيير، بل شركاء أساسيون في صناعته، وأن الأثر لا يُقاس بحجم الشعارات، بل بما نتركه من نتائج حقيقية.",
+  about_close:"أثر ليست مجرد اسم، بل فكرة نطمح أن تتحول إلى عمل مستمر وبصمة تبقى.",
   contact_title:"تواصل معنا",contact_lead:"عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.",
   ph_name:"الاسم",ph_email:"البريد الإلكتروني (اختياري)",ph_subject:"الموضوع (اختياري)",ph_body:"اكتب رسالتك هنا…",send:"إرسال الرسالة",
   cinfo_h:"البريد الرسمي",cinfo_note:"كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.",
@@ -384,9 +393,13 @@ const I18N={
   off_title:"Our Offices",off_lead:"Specialized teams, each with its own page and field of work — working together under Athar.",off_loading:"… Loading",off_error:"Couldn't load offices.",off_go:"View page",
   news_title:"Latest News",news_lead:"Everything the offices publish appears here.",news_all:"All news",news_loading:"… Loading",news_empty:"No news yet.",
   join_h:"Be part of the impact",join_p:"Looking to volunteer or work with our teams? Submit a request and the office lead will get in touch.",join_btn:"Join us now",
-  about_title:"About Us",about_lead:"A Sudanese civil foundation that believes change begins with organized work, knowledge and participation.",
-  vision_h:"Our Vision",vision_p:"A Sudan shaped by awareness, justice and sustainability, where everyone takes part in building the future.",
-  mission_h:"Our Mission",mission_p:"Working through specialized offices in research, awareness, advocacy and capacity building to create tangible, lasting impact.",
+  about_title:"Who we are",about_lead:"From our roots, we leave a mark.",
+  about_p1:"We're an independent, youth-led civil foundation. We believe real change starts with awareness and knowledge, and takes shape through action, initiative, and showing up for the community.",
+  about_p2:"We want to build a space where young people can come together: a place to learn, to take part, and to turn their own ideas into initiatives that leave a real mark in their communities.",
+  about_areas_h:"The things we work on most:",
+  area_rights:"Human rights, dignity, and equal citizenship",area_civic:"Civic and democratic awareness",area_knowledge:"Knowledge, research, and open dialogue",area_culture:"Culture, the arts, and creativity",area_training:"Training young people and building their skills",area_community:"Community initiatives and sustainable development",area_environment:"The environment and the climate",
+  about_p3:"We don't see young people as bystanders to change. We see them as the ones who make it happen. And for us, impact isn't about how loud the slogans are — it's about what you actually leave behind.",
+  about_close:"Athar isn't just a name. It's an idea we want to grow into steady, lasting work — a mark that stays.",
   contact_title:"Contact Us",contact_lead:"Have a question, a suggestion, or an idea for collaboration? Write to us — we read every message and reply.",
   ph_name:"Name",ph_email:"Email (optional)",ph_subject:"Subject (optional)",ph_body:"Write your message here…",send:"Send message",
   cinfo_h:"Official email",cinfo_note:"Every message reaches the foundation's team directly, and we reply as soon as we can.",
