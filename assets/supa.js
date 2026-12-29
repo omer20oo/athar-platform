@@ -39,6 +39,7 @@ window.Athar = {
     return data || [];
   },
   async officePosts(officeId) {
+    if (!officeId) return [];
     const { data } = await sb.from('posts').select('*').eq('office_id', officeId)
       .order('created_at', { ascending: false });
     return data || [];

@@ -169,13 +169,15 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=5"></script>
+<script src="../assets/supa.js?v=6"></script>
 <script src="../assets/push.js?v=2"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
 function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h);return AV[Math.abs(h)%AV.length];}
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const safeCol=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#1E8FD5';
 const when=d=>new Date(d).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'});
 let signupMode=false;
 
@@ -209,12 +211,12 @@ async function doAuth(){
     if(signupMode){
       if(!name) throw new Error('اكتب اسمك');
       const r=await Athar.signUp(email,pass,name);
-      if(r.session){ await enterApp(); return; }           // تأكيد معطّل → دخول مباشر
+      if(r.session){ const ok=await enterApp(); if(!ok) reset(); return; }   // تأكيد معطّل → دخول مباشر
       showErr('تم إنشاء الحساب ✅ أرسلنا رابط تأكيد إلى بريدك، افتحه ثم عُد وسجّل الدخول.');
       toggleMode(); reset(); return;
     }
     await Athar.signIn(email,pass);
-    await enterApp();
+    const ok=await enterApp(); if(!ok) reset();
   }catch(e){
     let m=e.message||'تعذّر الدخول';
     if(/not confirmed/i.test(m)) m='لم تؤكّد بريدك بعد — افتح رابط التأكيد في إيميلك ثم حاول.';
@@ -224,12 +226,12 @@ async function doAuth(){
 }
 async function enterApp(){
   const p=await Athar.myProfile();
-  if(!p){ showErr('لم يُعثر على الملف الشخصي'); return; }
-  if(!p.is_active && p.app_role==='member'){
+  if(!p){ showErr('تعذّر تحميل ملفك — تأكد من الاتصال وحاول ثانية.'); await Athar.signOut(); return false; }
+  if(!p.is_active){
     showErr('حسابك قيد المراجعة من الأدمن ⏳ — ستدخل بعد الموافقة.');
     document.getElementById('app').classList.add('hidden');
     document.getElementById('login').classList.remove('hidden');
-    await Athar.signOut(); return;
+    await Athar.signOut(); return false;
   }
   state.id=p.id; state.name=p.full_name; state.role=p.app_role;
   state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب';
@@ -246,6 +248,7 @@ async function enterApp(){
   document.querySelector('[data-p=joins]').style.display=canReview?'flex':'none';
   go('home');
   refreshBadges();
+  return true;
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
 (async()=>{ if(await Athar.session()) enterApp(); })();
@@ -253,6 +256,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
 const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
+  if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.p===p));
   document.getElementById('pagetitle').textContent=TITLES[p];
   const c=document.getElementById('content');
@@ -269,6 +273,7 @@ home: async()=>{
   const team=state.office_id?await Athar.teamOf(state.office_id):[];
   return `<div class="page">
     <h3 class="ptitle">أهلاً ${esc(state.name)} 👋</h3><p class="psub">${esc(state.team)} · ${state.role==='platform_admin'?'أدمن المؤسسة':state.role==='office_admin'?'أدمن المكتب':'عضو'}</p>
+    ${(!state.office_id&&state.role==='member')?'<div class="card" style="border-color:var(--warn);margin:14px 0;color:var(--gray)">⏳ لم يتم تعيينك لمكتب بعد — تواصل مع الأدمن ليضيفك لمكتبك، وبعدها تظهر هنا منشورات وفريق مكتبك. المحادثات تعمل معك الآن بشكل طبيعي.</div>':''}
     <div class="grid g4" style="margin-bottom:20px">
       <div class="card stat"><div class="ic">👥</div><div class="n">${team.length}</div><div class="l">أعضاء المكتب</div></div>
       <div class="card stat"><div class="ic">📰</div><div class="n">${posts.length}</div><div class="l">منشورات المكتب</div></div>
@@ -314,9 +319,9 @@ forum: async()=>{
 },
 chat: async()=>{
   const chans=await Athar.channels();
-  window._chans=chans; window._cur=chans[0]?chans[0].id:null;
+  window._chans=chans; window._cur=(window._lastChan&&chans.some(c=>c.id===window._lastChan))?window._lastChan:(chans[0]?chans[0].id:null);
   return `<div class="page"><h3 class="ptitle">المحادثات</h3><p class="psub">تواصل فوري بين الفرق</p>
-    <div class="chat-wrap"><div class="chan" id="chanlist">${chans.map((c,i)=>`<div class="c ${i===0?'active':''}" data-c="${c.id}">${esc(c.name)}</div>`).join('')}</div>
+    <div class="chat-wrap"><div class="chan" id="chanlist">${chans.map(c=>`<div class="c ${c.id===window._cur?'active':''}" data-c="${c.id}">${esc(c.name)}</div>`).join('')}</div>
     <div class="msgs"><div class="msglist" id="msglist"><div style="color:var(--gray)">…</div></div>
     <div class="composer"><input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div></div></div>`;
 },
@@ -334,7 +339,7 @@ files: async()=>{
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="fl-public"> ملف عام — يظهر للتنزيل على صفحة المكتب بالموقع</label>
     <button class="btn btn-primary btn-sm" onclick="uploadFile()">رفع</button><div id="fl-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">${admin?'أدمن — ارفع ملفات لأي مكتب':'رفع وتنزيل مرفقات المكاتب'}</p>${up}
-    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800">📎 ${esc(f.title)} ${f.is_public?'<span class="tag t-green">عام</span>':'<span class="tag t-gray">داخلي</span>'}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><div style="display:flex;gap:6px;align-items:center">${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${f.url}" target="_blank">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delFile('${f.id}')">🗑️</button>`:''}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
+    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800">📎 ${esc(f.title)} ${f.is_public?'<span class="tag t-green">عام</span>':'<span class="tag t-gray">داخلي</span>'}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><div style="display:flex;gap:6px;align-items:center">${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delFile('${f.id}')">🗑️</button>`:''}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
 },
 joins: async()=>{
   const reqs=await Athar.joinRequests();
@@ -386,7 +391,7 @@ admin: async()=>{
   const pending=(profiles||[]).filter(p=>!p.is_active);
   const pendingCard=pending.length?`<div class="card" style="margin-bottom:20px;border-color:var(--warn)">
     <h4 style="margin-bottom:12px">⏳ حسابات قيد المراجعة (${pending.length})</h4>
-    ${pending.map(p=>`<div class="log-row"><span style="font-weight:800">${esc(p.full_name)}</span><span class="tag t-gray">${p.offices?esc(p.offices.name_ar):'بدون مكتب'}</span><button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="activateUser('${p.id}')">موافقة ✓</button></div>`).join('')}
+    ${pending.map(p=>`<div class="log-row" style="flex-wrap:wrap;gap:8px"><span style="font-weight:800">${esc(p.full_name)}</span><select id="act-off-${p.id}" class="inp" style="max-width:190px;margin:0;padding:6px 8px;font-size:.85rem"><option value="">بدون مكتب</option>${offices.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select><button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="activateUser('${p.id}')">موافقة ✓</button></div>`).join('')}
   </div>`:'';
   return `<div class="page"><h3 class="ptitle">لوحة الأدمن</h3><p class="psub">المكاتب والأعضاء والصلاحيات</p>
     <div class="grid g4" style="margin-bottom:20px">
@@ -407,7 +412,7 @@ admin: async()=>{
     ${pendingCard}
     <div class="card"><h4 style="margin-bottom:12px">كل الأعضاء</h4><table>
       <tr><th>الاسم</th><th>المكتب</th><th>الصلاحية</th><th>الحالة</th></tr>
-      ${(profiles||[]).map(p=>`<tr><td style="font-weight:800">${esc(p.full_name)}</td><td>${p.offices?esc(p.offices.name_ar):'—'}</td><td><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td><span class="tag ${p.is_active?'t-green':'t-amber'}">${p.is_active?'نشط':'قيد المراجعة'}</span></td></tr>`).join('')}
+      ${(profiles||[]).map(p=>`<tr><td style="font-weight:800">${esc(p.full_name)}</td><td><select class="inp" style="max-width:160px;margin:0;padding:6px 8px;font-size:.84rem" onchange="setUserOffice('${p.id}',this.value)"><option value="">— بدون —</option>${offices.map(o=>`<option value="${o.id}" ${p.office_id===o.id?'selected':''}>${esc(o.name_ar)}</option>`).join('')}</select></td><td><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td><span class="tag ${p.is_active?'t-green':'t-amber'}">${p.is_active?'نشط':'قيد المراجعة'}</span></td></tr>`).join('')}
     </table></div></div>`;
 },
 security: async()=>{
@@ -470,10 +475,16 @@ async function reviewMsg(id,status){
 }
 async function activateUser(id){
   if(!confirm('الموافقة على هذا الحساب؟')) return;
-  const { error }=await sb.from('profiles').update({is_active:true}).eq('id',id);
+  const off=document.getElementById('act-off-'+id); const officeId=off?off.value:'';
+  const { error }=await sb.from('profiles').update({is_active:true, office_id:officeId||null}).eq('id',id);
   if(error){ alert('تعذّر: '+error.message); return; }
   await Athar.log('activate','تفعيل حساب عضو');
   go('admin');
+}
+async function setUserOffice(id, officeId){
+  const { error }=await sb.from('profiles').update({office_id: officeId||null}).eq('id',id);
+  if(error){ alert('تعذّر تعيين المكتب: '+error.message); return; }
+  await Athar.log('office','تعيين مكتب لعضو'); go('admin');
 }
 async function delPost(id){
   if(!confirm('حذف هذا المنشور نهائياً؟ لا يمكن التراجع.')) return;
@@ -508,12 +519,13 @@ let chatSub=null;
 function initChat(){
   document.querySelectorAll('#chanlist .c').forEach(c=>c.onclick=()=>{
     document.querySelectorAll('#chanlist .c').forEach(x=>x.classList.remove('active'));
-    c.classList.add('active'); window._cur=c.dataset.c; loadMsgs();
+    c.classList.add('active'); window._cur=c.dataset.c; window._lastChan=window._cur; loadMsgs();
   });
   loadMsgs();
 }
 async function loadMsgs(){
-  if(!window._cur){document.getElementById('msglist').innerHTML='<div style="color:var(--gray)">لا قنوات.</div>';return;}
+  const _ml=document.getElementById('msglist'); if(!_ml) return;
+  if(!window._cur){_ml.innerHTML='<div style="color:var(--gray)">لا قنوات متاحة.</div>';return;}
   const msgs=await Athar.messages(window._cur);
   const ml=document.getElementById('msglist');
   ml.innerHTML=msgs.map(m=>`<div class="msg ${m.author_id===state.id?'me':''}"><div class="nm">${esc(m.profiles?m.profiles.full_name:'عضو')}</div><div class="b">${esc(m.body)}</div></div>`).join('')||'<div style="color:var(--gray)">لا رسائل بعد.</div>';

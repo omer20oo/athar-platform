@@ -133,11 +133,12 @@ window.PAGE_I18N={
 <script src="assets/supa.js?v=2"></script>
 <script src="assets/push.js?v=2"></script>
 <script>
+const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const txo=(o)=>(window.LANG==='en'&&o&&o.name_en)?o.name_en:(o?o.name_ar:'');
 let OFFICES=[];
 function buildOffice(){
   const sel=document.getElementById('f-office'); const cur=sel.value;
-  sel.innerHTML='<option value="">'+T('j_choose')+'</option>'+OFFICES.map(o=>`<option value="${o.id}">${txo(o)}</option>`).join('');
+  sel.innerHTML='<option value="">'+T('j_choose')+'</option>'+OFFICES.map(o=>`<option value="${esc(o.id)}">${esc(txo(o))}</option>`).join('');
   if(cur) sel.value=cur; else {
     const pre=new URLSearchParams(location.search).get('o');
     if(pre){ const m=OFFICES.find(o=>o.slug===pre); if(m) sel.value=m.id; }

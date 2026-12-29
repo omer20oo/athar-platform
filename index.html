@@ -428,6 +428,8 @@ let LANG=(document.documentElement.lang==='en')?'en':'ar';
 let _offices=null,_posts=null;
 document.getElementById('yr').textContent=new Date().getFullYear();
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const safeCol=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#1E8FD5';
 const chev=()=> LANG==='en'
   ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
   : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
@@ -439,7 +441,7 @@ function renderOffices(){
   const grid=document.getElementById('offices-grid');
   document.getElementById('st-off').textContent=_offices.length.toLocaleString(LANG==='en'?'en':'ar-EG');
   grid.innerHTML=_offices.map(o=>{
-    const c=o.color||'#1E8FD5', nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en');
+    const c=safeCol(o.color), nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en');
     return `<a class="ocard" href="office.html?o=${encodeURIComponent(o.slug)}">
       <span class="orb" style="background:${c}"></span>
       <div class="mono" style="background:${c};box-shadow:0 10px 22px ${c}55">${monogram(nm)}</div>
@@ -451,9 +453,9 @@ function renderNews(){
   if(!_posts) return;
   const g=document.getElementById('news-grid');
   g.innerHTML=_posts.length?_posts.map(p=>{
-    const o=p.offices||{},c=o.color||'#1E8FD5',d=new Date(p.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
+    const o=p.offices||{},c=safeCol(o.color),d=new Date(p.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
     const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
-    const cv=p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:monogram(nm);
+    const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="">`:monogram(nm);
     return `<article class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
       <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>
       <h4>${esc(title)}</h4><p>${esc(body.slice(0,100))}</p>
@@ -487,7 +489,7 @@ function toggleTheme(){ const cur=document.documentElement.getAttribute('data-th
 (async function(){
   try{ _offices=await Athar.offices(); renderOffices(); }
   catch(e){ document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; }
-  try{ _posts=await Athar.publishedPosts(3); renderNews(); }catch(e){}
+  try{ _posts=await Athar.publishedPosts(3); }catch(e){ _posts=[]; } renderNews();
   try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=ig.url; }catch(e){}
 })();
 

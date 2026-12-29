@@ -136,6 +136,8 @@ window.PAGE_I18N={
 document.getElementById('yr').textContent=new Date().getFullYear();
 const OIC={environment:'🌿',media:'📡',knowledge:'📚',rights:'⚖️',democracy:'🕊️',culture:'🎨',youth:'🌱',community:'🤝'};
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const safeCol=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#1E8FD5';
 const tx=(o,ar,en)=>(window.LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
 const slug=new URLSearchParams(location.search).get('o')||'';
 let OFF=null, POSTS=[], DOCS=[], FOUND=true;
@@ -147,7 +149,7 @@ function render(){
     document.getElementById('news').innerHTML='<div class="empty">'+esc(T('o_notfound_msg'))+' <a href="index.html#offices">'+esc(T('nav_offices'))+'</a>.</div>';
     return;
   }
-  const o=OFF, c=o.color||'#1E8FD5', nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en'), desc=tx(o,'description','description_en');
+  const o=OFF, c=safeCol(o.color), nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en'), desc=tx(o,'description','description_en');
   document.title=nm+' — '+T('o_footname');
   document.getElementById('hero').style.background=`linear-gradient(160deg,${c},#0E3A5C)`;
   document.getElementById('badge').textContent=OIC[o.slug]||'●';
@@ -161,7 +163,7 @@ function render(){
   const g=document.getElementById('news');
   g.innerHTML = pub.length ? pub.map(p=>{
     const d=new Date(p.created_at).toLocaleDateString(window.LANG==='en'?'en-GB':'ar');
-    const cv=p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:(OIC[o.slug]||'📰');
+    const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="">`:(OIC[o.slug]||'📰');
     const title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
     return `<div class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},#0E3A5C)">${cv}</div>
       <div class="bd"><h4>${esc(title)}</h4><p>${esc(body.slice(0,140))}</p>
@@ -169,7 +171,7 @@ function render(){
   }).join('') : '<div class="empty">'+esc(T('o_empty'))+'</div>';
   const dsec=document.getElementById('docs-sec'), del=document.getElementById('docs');
   if(DOCS&&DOCS.length){
-    del.innerHTML=DOCS.map(f=>`<a href="${esc(f.public_url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--snow);text-decoration:none;color:var(--ink);font-weight:700;margin-bottom:10px"><span style="font-size:1.3rem">📄</span><span style="flex:1">${esc(f.title)}</span><span style="background:rgba(45,108,223,.12);color:var(--blue);padding:5px 12px;border-radius:999px;font-size:.85rem;white-space:nowrap">${esc(T('o_download'))} ⬇</span></a>`).join('');
+    del.innerHTML=DOCS.map(f=>`<a href="${esc(safeUrl(f.public_url))}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--snow);text-decoration:none;color:var(--ink);font-weight:700;margin-bottom:10px"><span style="font-size:1.3rem">📄</span><span style="flex:1">${esc(f.title)}</span><span style="background:rgba(45,108,223,.12);color:var(--blue);padding:5px 12px;border-radius:999px;font-size:.85rem;white-space:nowrap">${esc(T('o_download'))} ⬇</span></a>`).join('');
     dsec.style.display='block';
   } else { dsec.style.display='none'; }
 }
