@@ -1,7 +1,7 @@
 // Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
-const CACHE = 'athar-v5';
+const CACHE = 'athar-v6';
 const SHELL = [
-  './', './index.html', './news.html', './join.html', './office.html',
+  './', './index.html', './news.html', './post.html', './join.html', './office.html',
   './privacy.html', './app/', './app/index.html',
   './assets/theme.css', './assets/supa.js', './assets/config.js',
   './assets/i18n.js', './assets/push.js',

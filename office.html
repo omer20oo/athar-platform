@@ -130,7 +130,7 @@ window.PAGE_I18N={
 <script src="assets/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js?v=11"></script>
+<script src="assets/supa.js?v=12"></script>
 <script src="assets/push.js?v=4"></script>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
@@ -168,9 +168,9 @@ function render(){
     const d=new Date(p.created_at).toLocaleDateString(window.LANG==='en'?'en-GB':'ar');
     const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="" loading="lazy" decoding="async">`:(OIC[o.slug]||'📰');
     const title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
-    return `<div class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},#0E3A5C)">${cv}</div>
+    return `<a class="ncard" href="post.html?id=${encodeURIComponent(p.id)}" style="text-decoration:none;color:inherit"><div class="cv" style="background:linear-gradient(135deg,${c},#0E3A5C)">${cv}</div>
       <div class="bd"><h4>${esc(title)}</h4><p>${esc(body.slice(0,140))}</p>
-      <div class="dt">${d}</div></div></div>`;
+      <div class="dt">${d}</div></div></a>`;
   }).join('') : '<div class="empty">'+esc(T('o_empty'))+'</div>';
   const dsec=document.getElementById('docs-sec'), del=document.getElementById('docs');
   if(DOCS&&DOCS.length){

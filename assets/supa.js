@@ -44,6 +44,14 @@ window.Athar = {
       .order('created_at', { ascending: false }).limit(limit);
     return data || [];
   },
+  // خبر واحد منشور (لصفحة قراءة الخبر الكامل) — متاح للزوّار عبر RLS
+  async post(id) {
+    if (!id) return null;
+    const { data } = await sb.from('posts')
+      .select('*, offices(name_ar,name_en,slug,color,tagline,tagline_en)')
+      .eq('id', id).eq('published', true).maybeSingle();
+    return data || null;
+  },
   async officePosts(officeId) {
     if (!officeId) return [];
     const { data } = await sb.from('posts').select('*').eq('office_id', officeId)
