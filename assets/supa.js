@@ -136,7 +136,10 @@ window.Athar = {
   },
   async uploadFile(file, officeId, uploaderId, title, isPublic = false) {
     const bucket = isPublic ? 'docs' : 'files';   // عام → مخزّن docs العام ورابط دائم؛ خاص → مخزّن files برابط موقّع
-    const path = `${officeId || 'org'}/${Date.now()}_${file.name}`;
+    // مفتاح التخزين لازم يكون ASCII فقط — نستعمل اسم آمن ونحتفظ بالاسم الأصلي (قد يكون عربياً) في العنوان بقاعدة البيانات
+    const ext = ((file.name || '').match(/\.([a-zA-Z0-9]{1,8})$/) || [])[1] || 'bin';
+    const rand = Math.random().toString(36).slice(2, 8);
+    const path = `${officeId || 'org'}/${Date.now()}_${rand}.${ext}`;
     const up = await sb.storage.from(bucket).upload(path, file, { contentType: file.type || undefined });
     if (up.error) throw up.error;
     const public_url = isPublic ? sb.storage.from('docs').getPublicUrl(path).data.publicUrl : null;
@@ -206,7 +209,8 @@ window.Athar = {
   // ----- رفع صورة (غلاف منشور / ملف شخصي) -----
   async uploadImage(file, bucket = 'covers') {
     file = await Athar.compressImage(file);
-    const path = `${Date.now()}_${Math.random().toString(36).slice(2,8)}_${file.name}`;
+    const ext = ((file.name || '').match(/\.([a-zA-Z0-9]{1,8})$/) || [])[1] || 'jpg';
+    const path = `${Date.now()}_${Math.random().toString(36).slice(2,8)}.${ext}`;
     const up = await sb.storage.from(bucket).upload(path, file, { contentType: file.type });
     if (up.error) throw up.error;
     return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
