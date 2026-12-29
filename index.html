@@ -17,6 +17,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ar_AR">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="مؤسسة أثر — نحو سودانٍ واعٍ ومستدام">
 <meta name="twitter:description" content="مؤسسة مدنية سودانية تعمل عبر مكاتب متخصّصة.">
@@ -31,9 +32,10 @@
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="icon" href="assets/img/icon-192.png">
 <link rel="preload" as="image" href="assets/img/hero/hero1-pyramids.jpg">
+<script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('athar_lang');if(l!=='ar'&&l!=='en')l=((navigator.language||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=(l==='ar')?'rtl':'ltr';}catch(e){}})();</script>
 <style>
 html{scroll-behavior:smooth}
-body{background:var(--snow);color:var(--ink)}
+body{background:var(--snow);color:var(--ink);transition:background .25s,color .25s}
 .wrap{max-width:1140px;margin:0 auto;padding:0 5vw}
 
 /* ===== شريط التنقّل ===== */
@@ -41,6 +43,10 @@ body{background:var(--snow);color:var(--ink)}
 .nav .brand{display:flex;align-items:center;gap:11px;color:#fff}
 .nav .brand img{height:32px}
 .nav .brand b{font-family:'Reem Kufi',sans-serif;font-size:1.15rem;font-weight:700;letter-spacing:.01em}
+.navright{display:flex;align-items:center;gap:10px}
+.navtools{display:flex;align-items:center;gap:6px}
+.tgl{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:.85rem;min-width:40px;height:36px;padding:0 10px;border-radius:11px;cursor:pointer;display:grid;place-items:center;line-height:1;transition:background .15s,transform .15s,border-color .15s}
+.tgl:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}
 .nav .links{display:flex;align-items:center;gap:2px}
 .nav .links a{color:#D3E2F0;padding:8px 14px;border-radius:12px;font-weight:500;font-size:.95rem;transition:color .15s,background .15s}
 .nav .links a:hover{color:#fff;background:rgba(255,255,255,.08)}
@@ -69,10 +75,8 @@ body{background:var(--snow);color:var(--ink)}
 .hero-bg .s3{background-image:url('assets/img/hero/hero3-nile.jpg');animation-delay:18s}
 .hero-bg .s4{background-image:url('assets/img/hero/hero4-sunset.jpg');animation-delay:27s}
 @keyframes heroKen{0%{opacity:0;transform:scale(1.06)}3%{opacity:1}22%{opacity:1;transform:scale(1.14)}27%{opacity:0}100%{opacity:0}}
-/* تدرّج أزرق عميق يترك دفء الصورة يبين */
 .hero-overlay{position:absolute;inset:0;z-index:-2;background:linear-gradient(105deg,rgba(14,58,92,.9) 0%,rgba(14,58,92,.62) 46%,rgba(14,58,92,.3) 100%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(to top,rgba(10,42,66,.78),transparent 56%)}
-/* فقاعات ضوئية */
 .blob{position:absolute;border-radius:50%;filter:blur(46px);z-index:-1;pointer-events:none;animation:drift 16s ease-in-out infinite}
 .blob.g{width:340px;height:340px;background:radial-gradient(circle,rgba(230,160,40,.5),transparent 68%);inset-block-start:-70px;inset-inline-start:-40px}
 .blob.b{width:300px;height:300px;background:radial-gradient(circle,rgba(30,143,213,.42),transparent 68%);inset-block-end:-90px;inset-inline-end:8%;animation-delay:6s}
@@ -96,7 +100,7 @@ section{padding:84px 0}
 
 /* المكاتب */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:20px}
-.ocard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;color:inherit;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .24s cubic-bezier(.34,1.4,.5,1),box-shadow .24s,border-color .24s}
+.ocard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;color:inherit;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .24s cubic-bezier(.34,1.4,.5,1),box-shadow .24s,border-color .24s,background .25s}
 .ocard .orb{position:absolute;inset-block-start:-34px;inset-inline-start:-34px;width:104px;height:104px;border-radius:50%;opacity:.1;transition:transform .35s,opacity .24s}
 .ocard:hover{transform:translateY(-7px);box-shadow:var(--shadow);border-color:transparent}
 .ocard:hover .orb{transform:scale(1.5);opacity:.16}
@@ -107,10 +111,11 @@ section{padding:84px 0}
 .ocard .go{font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:.92rem;margin-top:16px;position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px}
 .ocard .go svg{transition:transform .2s}
 .ocard:hover .go svg{transform:translateX(-5px)}
+html[dir=ltr] .ocard:hover .go svg{transform:translateX(5px)}
 
 /* الأخبار */
-.news{background:#fff}
-.ncard{background:var(--snow);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .24s,box-shadow .24s}
+.news{background:#fff;transition:background .25s}
+.ncard{background:var(--snow);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .24s,box-shadow .24s,background .25s}
 .ncard:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
 .ncard .cv{height:150px;display:grid;place-items:center;color:#fff;font-family:'Reem Kufi',sans-serif;font-size:2.4rem;overflow:hidden}
 .ncard .cv img{width:100%;height:100%;object-fit:cover}
@@ -128,9 +133,9 @@ section{padding:84px 0}
 .joincta p{max-width:52ch;margin:0 auto 30px;font-size:1.15rem;color:#D9E5F1}
 
 /* من نحن */
-.about{background:var(--snow)}
+.about{background:var(--snow);transition:background .25s}
 .about .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
-.vcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;position:relative;overflow:hidden}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;position:relative;overflow:hidden;transition:background .25s,border-color .25s}
 .vcard .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px;color:#fff}
 .vcard .ic svg{width:26px;height:26px}
 .vcard h3{font-size:1.35rem;margin-bottom:10px}
@@ -146,11 +151,11 @@ section{padding:84px 0}
 .foot .copy{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;text-align:center;font-size:.86rem;color:#8398AD}
 
 /* تواصل */
-.contact{background:var(--snow)}
+.contact{background:var(--snow);transition:background .25s}
 .contact-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start}
-.cform{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px;position:relative}
+.cform{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px;position:relative;transition:background .25s,border-color .25s}
 .cform .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cform input,.cform textarea{font-family:inherit;font-size:1rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--snow);color:var(--ink);width:100%;transition:border-color .15s}
+.cform input,.cform textarea{font-family:inherit;font-size:1rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--snow);color:var(--ink);width:100%;transition:border-color .15s,background .25s,color .25s}
 .cform input:focus,.cform textarea:focus{outline:none;border-color:var(--gold)}
 .cform textarea{resize:vertical;min-height:120px}
 .cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -161,6 +166,17 @@ section{padding:84px 0}
 .cinfo h3{color:#fff;margin-bottom:12px}
 .cinfo .cmail{color:var(--gold);font-weight:600;word-break:break-all;font-size:1.02rem}
 .cinfo .cnote{color:#C6D6E6;margin-top:14px;font-size:.95rem;line-height:1.7}
+
+/* ===== الثيم الغامق ===== */
+html[data-theme=dark]{--snow:#0B1F30;--paper:#0B1F30;--ink:#E7EEF5;--gray:#A6BACB;--muted:#A6BACB;--line:rgba(255,255,255,.12);--shadow:0 18px 40px rgba(0,0,0,.55)}
+html[data-theme=dark] body{background:#0B1F30;color:#E7EEF5}
+html[data-theme=dark] .news{background:#0E2436}
+html[data-theme=dark] .ocard,html[data-theme=dark] .vcard,html[data-theme=dark] .cform{background:#122B40}
+html[data-theme=dark] .ncard{background:#122B40}
+html[data-theme=dark] .cform input,html[data-theme=dark] .cform textarea{background:#0E2436;color:#E7EEF5}
+html[data-theme=dark] .btn-line{background:#122B40;color:#E7EEF5}
+html[data-theme=dark] .ncard time{color:#7F94A6}
+html[data-theme=dark] .stats .s .l{color:#9DB2C6}
 
 @media(max-width:860px){
   .nav .links{display:none}
@@ -186,15 +202,21 @@ section{padding:84px 0}
 </head>
 <body>
 <nav class="nav">
-  <a class="brand" href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"><b>مؤسسة أثر</b></a>
-  <button class="menu-btn" aria-label="القائمة" onclick="document.getElementById('lnk').classList.toggle('open')">☰</button>
-  <div class="links" id="lnk">
-    <a href="#offices">المكاتب</a>
-    <a href="news.html">الأخبار</a>
-    <a href="#about">عن المؤسسة</a>
-    <a href="#contact">تواصل</a>
-    <a href="join.html">انضم إلينا</a>
-    <a class="cta" href="app/">دخول الفريق</a>
+  <a class="brand" href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"><b data-i18n="brand">مؤسسة أثر</b></a>
+  <div class="navright">
+    <div class="navtools">
+      <button class="tgl" id="langBtn" data-i18n-aria="lang_aria" aria-label="تغيير اللغة" onclick="toggleLang()">EN</button>
+      <button class="tgl" id="themeBtn" data-i18n-aria="theme_aria" aria-label="تغيير الثيم" onclick="toggleTheme()">🌙</button>
+    </div>
+    <button class="menu-btn" data-i18n-aria="menu" aria-label="القائمة" onclick="document.getElementById('lnk').classList.toggle('open')">☰</button>
+    <div class="links" id="lnk">
+      <a href="#offices" data-i18n="nav_offices">المكاتب</a>
+      <a href="news.html" data-i18n="nav_news">الأخبار</a>
+      <a href="#about" data-i18n="nav_about">عن المؤسسة</a>
+      <a href="#contact" data-i18n="nav_contact">تواصل</a>
+      <a href="join.html" data-i18n="nav_join">انضم إلينا</a>
+      <a class="cta" href="app/" data-i18n="nav_team">دخول الفريق</a>
+    </div>
   </div>
 </nav>
 
@@ -207,18 +229,18 @@ section{padding:84px 0}
   <span class="blob g" aria-hidden="true"></span>
   <span class="blob b" aria-hidden="true"></span>
   <div class="wrap">
-    <span class="kicker"><span class="dot"></span> مؤسسة مدنية سودانية</span>
-    <h1>نحو سودانٍ واعٍ ومستدام</h1>
+    <span class="kicker"><span class="dot"></span> <span data-i18n="hero_kicker">مؤسسة مدنية سودانية</span></span>
+    <h1 data-i18n="hero_h1">نحو سودانٍ واعٍ ومستدام</h1>
     <span class="mark" aria-hidden="true"></span>
-    <p>نعمل عبر مكاتب متخصّصة — من البيئة وحقوق الإنسان إلى الإعلام والثقافة والشباب — لنحوّل القيم إلى أثرٍ حقيقي في حياة الناس.</p>
+    <p data-i18n="hero_p">نعمل عبر مكاتب متخصّصة — من البيئة وحقوق الإنسان إلى الإعلام والثقافة والشباب — لنحوّل القيم إلى أثرٍ حقيقي في حياة الناس.</p>
     <div class="btns">
-      <a class="btn btn-primary" href="#offices">تعرّف على مكاتبنا</a>
-      <a class="btn btn-ghost" href="join.html">انضم إلينا</a>
+      <a class="btn btn-primary" href="#offices" data-i18n="hero_cta1">تعرّف على مكاتبنا</a>
+      <a class="btn btn-ghost" href="join.html" data-i18n="hero_cta2">انضم إلينا</a>
     </div>
     <div class="stats">
-      <div class="s"><div class="n" id="st-off">٨</div><div class="l">مكاتب متخصّصة</div></div>
-      <div class="s"><div class="n">السودان</div><div class="l">محور اهتمامنا</div></div>
-      <div class="s"><div class="n">أثر</div><div class="l">قيمة ومنهج</div></div>
+      <div class="s"><div class="n" id="st-off">٨</div><div class="l" data-i18n="stat_off">مكاتب متخصّصة</div></div>
+      <div class="s"><div class="n" data-i18n="stat_sudan_v">السودان</div><div class="l" data-i18n="stat_sudan_l">محور اهتمامنا</div></div>
+      <div class="s"><div class="n" data-i18n="stat_athar_v">أثر</div><div class="l" data-i18n="stat_athar_l">قيمة ومنهج</div></div>
     </div>
   </div>
 </header>
@@ -226,21 +248,21 @@ section{padding:84px 0}
 <section id="offices">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec-title">مكاتب المؤسسة</h2>
-      <p class="lead">فرق متخصّصة، لكلٍّ منها صفحتها ومجال عملها — تعمل معاً تحت مظلّة أثر.</p>
+      <h2 class="sec-title" data-i18n="off_title">مكاتب المؤسسة</h2>
+      <p class="lead" data-i18n="off_lead">فرق متخصّصة، لكلٍّ منها صفحتها ومجال عملها — تعمل معاً تحت مظلّة أثر.</p>
     </div>
-    <div class="cards" id="offices-grid"><div class="ocard">… جارِ التحميل</div></div>
+    <div class="cards" id="offices-grid"><div class="ocard" data-i18n="off_loading">… جارِ التحميل</div></div>
   </div>
 </section>
 
 <section id="news" class="news">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec-title">آخر الأخبار</h2>
-      <p class="lead">كل ما تنشره المكاتب يظهر هنا مباشرة.</p>
+      <h2 class="sec-title" data-i18n="news_title">آخر الأخبار</h2>
+      <p class="lead" data-i18n="news_lead">كل ما تنشره المكاتب يظهر هنا مباشرة.</p>
     </div>
-    <div class="cards" id="news-grid"><div class="ncard"><div class="bd" style="color:var(--gray)">… جارِ التحميل</div></div></div>
-    <div style="text-align:center;margin-top:40px"><a class="btn btn-line" href="news.html">كل أخبار السودان</a></div>
+    <div class="cards" id="news-grid"><div class="ncard"><div class="bd" style="color:var(--gray)" data-i18n="news_loading">… جارِ التحميل</div></div></div>
+    <div style="text-align:center;margin-top:40px"><a class="btn btn-line" href="news.html" data-i18n="news_all">كل أخبار السودان</a></div>
   </div>
 </section>
 
@@ -248,28 +270,28 @@ section{padding:84px 0}
   <span class="blob g" aria-hidden="true"></span>
   <span class="blob b" aria-hidden="true"></span>
   <div class="wrap">
-    <h2>كن جزءاً من الأثر</h2>
-    <p>تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.</p>
-    <a class="btn btn-primary" href="join.html">انضم إلينا الآن</a>
+    <h2 data-i18n="join_h">كن جزءاً من الأثر</h2>
+    <p data-i18n="join_p">تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.</p>
+    <a class="btn btn-primary" href="join.html" data-i18n="join_btn">انضم إلينا الآن</a>
   </div>
 </section>
 
 <section id="about" class="about">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec-title">من نحن</h2>
-      <p class="lead">مؤسسة مدنية سودانية تؤمن بأن التغيير يبدأ من العمل المنظّم والمعرفة والمشاركة.</p>
+      <h2 class="sec-title" data-i18n="about_title">من نحن</h2>
+      <p class="lead" data-i18n="about_lead">مؤسسة مدنية سودانية تؤمن بأن التغيير يبدأ من العمل المنظّم والمعرفة والمشاركة.</p>
     </div>
     <div class="grid">
       <div class="vcard">
         <div class="ic" style="background:var(--gold)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></div>
-        <h3>رؤيتنا</h3>
-        <p>سودان تسوده قيم الوعي والعدالة والاستدامة، ويشارك فيه الجميع في صناعة المستقبل.</p>
+        <h3 data-i18n="vision_h">رؤيتنا</h3>
+        <p data-i18n="vision_p">سودان تسوده قيم الوعي والعدالة والاستدامة، ويشارك فيه الجميع في صناعة المستقبل.</p>
       </div>
       <div class="vcard">
         <div class="ic" style="background:var(--navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 11 11 8.5 15.5 13 13"/></svg></div>
-        <h3>رسالتنا</h3>
-        <p>العمل عبر مكاتب متخصّصة في البحث والتوعية والمناصرة وبناء القدرات، لإحداث أثرٍ ملموس ومستدام.</p>
+        <h3 data-i18n="mission_h">رسالتنا</h3>
+        <p data-i18n="mission_p">العمل عبر مكاتب متخصّصة في البحث والتوعية والمناصرة وبناء القدرات، لإحداث أثرٍ ملموس ومستدام.</p>
       </div>
     </div>
   </div>
@@ -278,26 +300,26 @@ section{padding:84px 0}
 <section id="contact" class="contact">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec-title">تواصل معنا</h2>
-      <p class="lead">عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.</p>
+      <h2 class="sec-title" data-i18n="contact_title">تواصل معنا</h2>
+      <p class="lead" data-i18n="contact_lead">عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.</p>
     </div>
     <div class="contact-grid">
       <form id="contact-form" class="cform" onsubmit="return submitContactForm(event)">
         <div class="frow">
-          <input name="name" required maxlength="120" placeholder="الاسم" autocomplete="name">
-          <input name="email" type="email" maxlength="160" placeholder="البريد الإلكتروني (اختياري)" autocomplete="email">
+          <input name="name" required maxlength="120" placeholder="الاسم" data-i18n-ph="ph_name" autocomplete="name">
+          <input name="email" type="email" maxlength="160" placeholder="البريد الإلكتروني (اختياري)" data-i18n-ph="ph_email" autocomplete="email">
         </div>
-        <input name="subject" maxlength="160" placeholder="الموضوع (اختياري)">
-        <textarea name="body" required maxlength="4000" rows="5" placeholder="اكتب رسالتك هنا…"></textarea>
+        <input name="subject" maxlength="160" placeholder="الموضوع (اختياري)" data-i18n-ph="ph_subject">
+        <textarea name="body" required maxlength="4000" rows="5" placeholder="اكتب رسالتك هنا…" data-i18n-ph="ph_body"></textarea>
         <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn btn-primary" type="submit">إرسال الرسالة</button>
+        <button class="btn btn-primary" type="submit" data-i18n="send">إرسال الرسالة</button>
         <p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
       </form>
       <aside class="cinfo">
         <span class="blob g" aria-hidden="true" style="inset-block-start:-80px;inset-inline-start:-40px"></span>
-        <h3>البريد الرسمي</h3>
+        <h3 data-i18n="cinfo_h">البريد الرسمي</h3>
         <a href="mailto:atharfoundationn@gmail.com" class="cmail">atharfoundationn@gmail.com</a>
-        <p class="cnote">كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.</p>
+        <p class="cnote" data-i18n="cinfo_note">كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.</p>
       </aside>
     </div>
   </div>
@@ -306,69 +328,156 @@ section{padding:84px 0}
 <footer class="foot">
   <div class="wrap">
     <div class="top">
-      <div class="brand-col"><b>مؤسسة أثر</b><span style="font-size:.92rem;color:#9FB4C8">نحو سودانٍ واعٍ ومستدام</span></div>
-      <div><b>روابط</b>
-        <a href="#offices">المكاتب</a><a href="news.html">الأخبار</a><a href="#contact">تواصل</a><a href="join.html">انضم إلينا</a><a href="privacy.html">الخصوصية</a>
+      <div class="brand-col"><b data-i18n="brand">مؤسسة أثر</b><span style="font-size:.92rem;color:#9FB4C8" data-i18n="foot_tag">نحو سودانٍ واعٍ ومستدام</span></div>
+      <div><b data-i18n="foot_links">روابط</b>
+        <a href="#offices" data-i18n="nav_offices">المكاتب</a><a href="news.html" data-i18n="nav_news">الأخبار</a><a href="#contact" data-i18n="nav_contact">تواصل</a><a href="join.html" data-i18n="nav_join">انضم إلينا</a><a href="privacy.html" data-i18n="foot_privacy">الخصوصية</a>
       </div>
-      <div><b>تواصل</b><a href="mailto:atharfoundationn@gmail.com">atharfoundationn@gmail.com</a><a href="https://instagram.com/atharsdn" id="ig">إنستغرام @atharsdn</a><a href="app/">دخول الفريق</a></div>
+      <div><b data-i18n="foot_contact">تواصل</b><a href="mailto:atharfoundationn@gmail.com">atharfoundationn@gmail.com</a><a href="https://instagram.com/atharsdn" id="ig" data-i18n="foot_ig">إنستغرام @atharsdn</a><a href="app/" data-i18n="nav_team">دخول الفريق</a></div>
     </div>
-    <div class="copy">© <span id="yr"></span> مؤسسة أثر — جميع الحقوق محفوظة</div>
+    <div class="copy">© <span id="yr"></span> <span data-i18n="foot_rights">مؤسسة أثر — جميع الحقوق محفوظة</span></div>
   </div>
 </footer>
 
 <div id="cookie" style="display:none;position:fixed;bottom:16px;inset-inline:16px;max-width:560px;margin:0 auto;background:var(--navy);color:#fff;padding:18px 20px;border-radius:18px;box-shadow:0 24px 54px rgba(8,28,46,.4);z-index:60;font-size:.94rem">
-  نستخدم ملفات تعريف ضرورية فقط لتشغيل الموقع وحفظ جلسة الدخول — لا نتتبّعك ولا نشارك بياناتك. <a href="privacy.html" style="color:var(--gold)">سياسة الخصوصية</a>
-  <div style="margin-top:12px"><button class="btn btn-primary" style="padding:9px 22px;font-size:.9rem" onclick="okCookie()">موافق</button></div>
+  <span data-i18n="cookie_txt">نستخدم ملفات تعريف ضرورية فقط لتشغيل الموقع وحفظ جلسة الدخول — لا نتتبّعك ولا نشارك بياناتك.</span> <a href="privacy.html" style="color:var(--gold)" data-i18n="cookie_privacy">سياسة الخصوصية</a>
+  <div style="margin-top:12px"><button class="btn btn-primary" style="padding:9px 22px;font-size:.9rem" onclick="okCookie()" data-i18n="cookie_ok">موافق</button></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supa.js?v=2"></script>
 <script>
+const I18N={
+ ar:{
+  title:"مؤسسة أثر — نحو سودانٍ واعٍ ومستدام",
+  brand:"مؤسسة أثر",
+  nav_offices:"المكاتب",nav_news:"الأخبار",nav_about:"عن المؤسسة",nav_contact:"تواصل",nav_join:"انضم إلينا",nav_team:"دخول الفريق",
+  lang_aria:"تغيير اللغة",theme_aria:"تغيير الثيم",menu:"القائمة",
+  hero_kicker:"مؤسسة مدنية سودانية",
+  hero_h1:"نحو سودانٍ واعٍ ومستدام",
+  hero_p:"نعمل عبر مكاتب متخصّصة — من البيئة وحقوق الإنسان إلى الإعلام والثقافة والشباب — لنحوّل القيم إلى أثرٍ حقيقي في حياة الناس.",
+  hero_cta1:"تعرّف على مكاتبنا",hero_cta2:"انضم إلينا",
+  stat_off:"مكاتب متخصّصة",stat_sudan_v:"السودان",stat_sudan_l:"محور اهتمامنا",stat_athar_v:"أثر",stat_athar_l:"قيمة ومنهج",
+  off_title:"مكاتب المؤسسة",off_lead:"فرق متخصّصة، لكلٍّ منها صفحتها ومجال عملها — تعمل معاً تحت مظلّة أثر.",off_loading:"… جارِ التحميل",off_error:"تعذّر تحميل المكاتب.",off_go:"عرض الصفحة",
+  news_title:"آخر الأخبار",news_lead:"كل ما تنشره المكاتب يظهر هنا مباشرة.",news_all:"كل أخبار السودان",news_loading:"… جارِ التحميل",news_empty:"لا أخبار بعد.",
+  join_h:"كن جزءاً من الأثر",join_p:"تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.",join_btn:"انضم إلينا الآن",
+  about_title:"من نحن",about_lead:"مؤسسة مدنية سودانية تؤمن بأن التغيير يبدأ من العمل المنظّم والمعرفة والمشاركة.",
+  vision_h:"رؤيتنا",vision_p:"سودان تسوده قيم الوعي والعدالة والاستدامة، ويشارك فيه الجميع في صناعة المستقبل.",
+  mission_h:"رسالتنا",mission_p:"العمل عبر مكاتب متخصّصة في البحث والتوعية والمناصرة وبناء القدرات، لإحداث أثرٍ ملموس ومستدام.",
+  contact_title:"تواصل معنا",contact_lead:"عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.",
+  ph_name:"الاسم",ph_email:"البريد الإلكتروني (اختياري)",ph_subject:"الموضوع (اختياري)",ph_body:"اكتب رسالتك هنا…",send:"إرسال الرسالة",
+  cinfo_h:"البريد الرسمي",cinfo_note:"كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.",
+  cf_need:"الرجاء كتابة الاسم والرسالة.",cf_sending:"… جارِ الإرسال",cf_ok:"تم إرسال رسالتك، شكراً لتواصلك معنا.",cf_err:"تعذّر الإرسال، تأكد من اتصالك وحاول مرة أخرى.",
+  foot_tag:"نحو سودانٍ واعٍ ومستدام",foot_links:"روابط",foot_contact:"تواصل",foot_privacy:"الخصوصية",foot_ig:"إنستغرام @atharsdn",foot_rights:"مؤسسة أثر — جميع الحقوق محفوظة",
+  cookie_txt:"نستخدم ملفات تعريف ضرورية فقط لتشغيل الموقع وحفظ جلسة الدخول — لا نتتبّعك ولا نشارك بياناتك.",cookie_privacy:"سياسة الخصوصية",cookie_ok:"موافق"
+ },
+ en:{
+  title:"Athar Foundation — Toward a conscious, sustainable Sudan",
+  brand:"Athar Foundation",
+  nav_offices:"Offices",nav_news:"News",nav_about:"About",nav_contact:"Contact",nav_join:"Join us",nav_team:"Team login",
+  lang_aria:"Switch language",theme_aria:"Switch theme",menu:"Menu",
+  hero_kicker:"A Sudanese civil foundation",
+  hero_h1:"Toward a conscious, sustainable Sudan",
+  hero_p:"We work through specialized offices — environment, human rights, media, culture and youth — to turn values into real, lasting impact in people's lives.",
+  hero_cta1:"Explore our offices",hero_cta2:"Join us",
+  stat_off:"Specialized offices",stat_sudan_v:"Sudan",stat_sudan_l:"Our focus",stat_athar_v:"Athar",stat_athar_l:"A value and a method",
+  off_title:"Our Offices",off_lead:"Specialized teams, each with its own page and field of work — working together under Athar.",off_loading:"… Loading",off_error:"Couldn't load offices.",off_go:"View page",
+  news_title:"Latest News",news_lead:"Everything the offices publish appears here.",news_all:"All news",news_loading:"… Loading",news_empty:"No news yet.",
+  join_h:"Be part of the impact",join_p:"Looking to volunteer or work with our teams? Submit a request and the office lead will get in touch.",join_btn:"Join us now",
+  about_title:"About Us",about_lead:"A Sudanese civil foundation that believes change begins with organized work, knowledge and participation.",
+  vision_h:"Our Vision",vision_p:"A Sudan shaped by awareness, justice and sustainability, where everyone takes part in building the future.",
+  mission_h:"Our Mission",mission_p:"Working through specialized offices in research, awareness, advocacy and capacity building to create tangible, lasting impact.",
+  contact_title:"Contact Us",contact_lead:"Have a question, a suggestion, or an idea for collaboration? Write to us — we read every message and reply.",
+  ph_name:"Name",ph_email:"Email (optional)",ph_subject:"Subject (optional)",ph_body:"Write your message here…",send:"Send message",
+  cinfo_h:"Official email",cinfo_note:"Every message reaches the foundation's team directly, and we reply as soon as we can.",
+  cf_need:"Please enter your name and message.",cf_sending:"… Sending",cf_ok:"Your message has been sent — thank you for reaching out.",cf_err:"Couldn't send. Check your connection and try again.",
+  foot_tag:"Toward a conscious, sustainable Sudan",foot_links:"Links",foot_contact:"Contact",foot_privacy:"Privacy",foot_ig:"Instagram @atharsdn",foot_rights:"Athar Foundation — All rights reserved",
+  cookie_txt:"We use only essential cookies to run the site and keep you signed in — no tracking, no data sharing.",cookie_privacy:"Privacy policy",cookie_ok:"OK"
+ }
+};
+let LANG=(document.documentElement.lang==='en')?'en':'ar';
+let _offices=null,_posts=null;
 document.getElementById('yr').textContent=new Date().getFullYear();
 const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
-const CHEV='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
-function monogram(name){ let s=(name||'').trim().replace(/^مكتب\s+/,'').replace(/^ال/,''); return esc(s.charAt(0)||'أ'); }
+const chev=()=> LANG==='en'
+  ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+  : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
+const tx=(o,ar,en)=>(LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
+function monogram(name){ let s=(name||'').trim().replace(/^مكتب\s+/,'').replace(/^ال/,'').replace(/^(The|A)\s+/i,''); return esc(s.charAt(0)||'A'); }
+
+function renderOffices(){
+  if(!_offices) return;
+  const grid=document.getElementById('offices-grid');
+  document.getElementById('st-off').textContent=_offices.length.toLocaleString(LANG==='en'?'en':'ar-EG');
+  grid.innerHTML=_offices.map(o=>{
+    const c=o.color||'#1E8FD5', nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en');
+    return `<a class="ocard" href="office.html?o=${encodeURIComponent(o.slug)}">
+      <span class="orb" style="background:${c}"></span>
+      <div class="mono" style="background:${c};box-shadow:0 10px 22px ${c}55">${monogram(nm)}</div>
+      <h3>${esc(nm)}</h3><p>${esc(tg||'')}</p>
+      <span class="go" style="color:${c}">${esc(I18N[LANG].off_go)} ${chev()}</span></a>`;
+  }).join('');
+}
+function renderNews(){
+  if(!_posts) return;
+  const g=document.getElementById('news-grid');
+  g.innerHTML=_posts.length?_posts.map(p=>{
+    const o=p.offices||{},c=o.color||'#1E8FD5',d=new Date(p.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
+    const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
+    const cv=p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:monogram(nm);
+    return `<article class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
+      <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>
+      <h4>${esc(title)}</h4><p>${esc(body.slice(0,100))}</p>
+      <time>${d}</time></div></article>`;
+  }).join(''):`<div class="ncard"><div class="bd" style="color:var(--gray)">${esc(I18N[LANG].news_empty)}</div></div>`;
+}
+
+function applyLang(lang){
+  LANG=(lang==='en')?'en':'ar';
+  const html=document.documentElement;
+  html.lang=LANG; html.dir=(LANG==='ar')?'rtl':'ltr';
+  const d=I18N[LANG];
+  document.title=d.title;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(d[k]!=null) el.textContent=d[k]; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.getAttribute('data-i18n-ph'); if(d[k]!=null) el.placeholder=d[k]; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ const k=el.getAttribute('data-i18n-aria'); if(d[k]!=null) el.setAttribute('aria-label',d[k]); });
+  const lb=document.getElementById('langBtn'); if(lb) lb.textContent=(LANG==='ar')?'EN':'ع';
+  try{localStorage.setItem('athar_lang',LANG);}catch(e){}
+  renderOffices(); renderNews();
+}
+function toggleLang(){ applyLang(LANG==='ar'?'en':'ar'); }
+function applyTheme(t){
+  t=(t==='dark')?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t);
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content=(t==='dark')?'#0B1F30':'#0E3A5C';
+  const tb=document.getElementById('themeBtn'); if(tb) tb.textContent=(t==='dark')?'☀️':'🌙';
+  try{localStorage.setItem('athar_theme',t);}catch(e){}
+}
+function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; applyTheme(cur==='dark'?'light':'dark'); }
+
 (async function(){
-  try{
-    const offices=await Athar.offices();
-    document.getElementById('st-off').textContent=offices.length.toLocaleString('ar');
-    document.getElementById('offices-grid').innerHTML=offices.map(o=>{
-      const c=o.color||'#1E8FD5';
-      return `<a class="ocard" href="office.html?o=${encodeURIComponent(o.slug)}">
-        <span class="orb" style="background:${c}"></span>
-        <div class="mono" style="background:${c};box-shadow:0 10px 22px ${c}55">${monogram(o.name_ar)}</div>
-        <h3>${esc(o.name_ar)}</h3><p>${esc(o.tagline||'')}</p>
-        <span class="go" style="color:${c}">عرض الصفحة ${CHEV}</span></a>`;
-    }).join('');
-  }catch(e){ document.getElementById('offices-grid').innerHTML='<div class="ocard" style="color:var(--gray)">تعذّر تحميل المكاتب.</div>'; }
-  try{
-    const posts=await Athar.publishedPosts(3);
-    const g=document.getElementById('news-grid');
-    g.innerHTML=posts.length?posts.map(p=>{
-      const o=p.offices||{},c=o.color||'#1E8FD5',d=new Date(p.created_at).toLocaleDateString('ar');
-      const cv=p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:monogram(o.name_ar||'أثر');
-      return `<article class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
-        <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(o.name_ar||'أثر')}</span>
-        <h4>${esc(p.title)}</h4><p>${esc((p.body||'').slice(0,100))}</p>
-        <time>${d}</time></div></article>`;
-    }).join(''):'<div class="ncard"><div class="bd" style="color:var(--gray)">لا أخبار بعد.</div></div>';
-  }catch(e){}
+  try{ _offices=await Athar.offices(); renderOffices(); }
+  catch(e){ document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; }
+  try{ _posts=await Athar.publishedPosts(3); renderNews(); }catch(e){}
   try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=ig.url; }catch(e){}
 })();
+
 async function submitContactForm(e){
   e.preventDefault();
-  const f=e.target, s=document.getElementById('cf-status');
-  if(f.website.value){ return false; } // فخ السبام
+  const f=e.target, s=document.getElementById('cf-status'), d=I18N[LANG];
+  if(f.website.value){ return false; }
   const payload={ name:f.name.value.trim(), email:(f.email.value.trim()||null), subject:(f.subject.value.trim()||null), body:f.body.value.trim() };
-  if(!payload.name||!payload.body){ s.textContent='الرجاء كتابة الاسم والرسالة.'; s.className='cf-status err'; return false; }
-  s.textContent='… جارِ الإرسال'; s.className='cf-status';
-  try{ await Athar.submitContact(payload); f.reset(); s.textContent='تم إرسال رسالتك، شكراً لتواصلك معنا.'; s.className='cf-status ok'; }
-  catch(err){ s.textContent='تعذّر الإرسال، تأكد من اتصالك وحاول مرة أخرى.'; s.className='cf-status err'; }
+  if(!payload.name||!payload.body){ s.textContent=d.cf_need; s.className='cf-status err'; return false; }
+  s.textContent=d.cf_sending; s.className='cf-status';
+  try{ await Athar.submitContact(payload); f.reset(); s.textContent=d.cf_ok; s.className='cf-status ok'; }
+  catch(err){ s.textContent=d.cf_err; s.className='cf-status err'; }
   return false;
 }
 function okCookie(){ try{localStorage.setItem('athar_cookie','1');}catch(e){} document.getElementById('cookie').style.display='none'; }
 try{ if(!localStorage.getItem('athar_cookie')) document.getElementById('cookie').style.display='block'; }catch(e){}
+
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
+applyLang(document.documentElement.lang||'ar');
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
