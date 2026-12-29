@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>مكتب — مؤسسة أثر</title>
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#161E3A">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="icon" href="assets/img/icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 5vw}
+.nav{position:sticky;top:0;z-index:40;background:rgba(22,30,58,.97);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:13px 5vw}
+.nav .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.nav .brand img{height:28px}.nav .brand b{font-size:.98rem}
+.nav .links{display:flex;gap:4px}
+.nav .links a{color:#C7D0E8;text-decoration:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:.9rem}
+.nav .links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.hero{color:#fff;padding:60px 0 70px;position:relative;overflow:hidden}
+.crumb{color:#C7D0E8;font-size:.9rem;margin-bottom:18px}
+.crumb a{text-decoration:none;opacity:.85}
+.badge{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;font-size:1.9rem;background:rgba(255,255,255,.14);margin-bottom:18px}
+.hero h1{font-size:2.5rem;font-weight:800;margin-bottom:14px;max-width:760px}
+.hero p{color:#E4E9F5;font-size:1.15rem;max-width:640px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;font-weight:800;text-decoration:none;border:0;cursor:pointer}
+.btn-primary{background:var(--coral);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.2)}
+section{padding:54px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--coral);font-weight:800;margin-bottom:8px}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.sec-title{font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.lead{color:var(--gray);max-width:620px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:34px}
+.ncard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.ncard .cv{height:150px;display:grid;place-items:center;color:#fff;font-size:2rem}
+.ncard .bd{padding:18px}
+.ncard h4{font-size:1.08rem;margin-bottom:6px}.ncard p{color:var(--gray);font-size:.92rem}
+.ncard .dt{color:#9aa3b2;font-size:.8rem;margin-top:10px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--gray);margin-top:30px}
+.foot{background:var(--navy);color:#9aa3b2;padding:34px 0;text-align:center;font-size:.9rem}
+.foot a{color:#C7D0E8;text-decoration:none}
+@media(max-width:700px){.nav .links a:not(.home){display:none}.hero h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html"><img src="assets/img/logo-light.png" alt="أثر"><b>مؤسسة أثر</b></a>
+  <div class="links">
+    <a class="home" href="index.html">الرئيسية</a>
+    <a href="index.html#offices">المكاتب</a>
+    <a href="news.html">الأخبار</a>
+    <a href="join.html">انضم إلينا</a>
+  </div>
+</nav>
+
+<header class="hero" id="hero" style="background:linear-gradient(160deg,#161E3A,#1F2A4D)">
+  <div class="wrap">
+    <div class="crumb"><a href="index.html">الرئيسية</a> ← <a href="index.html#offices">المكاتب</a> ← <span id="cr-name">…</span></div>
+    <div class="badge" id="badge">●</div>
+    <h1 id="o-name">… جارِ التحميل</h1>
+    <p id="o-tag"></p>
+    <div class="btns">
+      <a class="btn btn-primary" id="joinbtn" href="join.html">✦ انضم لهذا المكتب</a>
+      <a class="btn btn-ghost" href="news.html">كل الأخبار</a>
+    </div>
+  </div>
+</header>
+
+<section id="about-sec" style="background:#fff;display:none">
+  <div class="wrap">
+    <div class="eyebrow">عن المكتب</div>
+    <p class="lead" id="o-desc" style="font-size:1.1rem;color:var(--navy)"></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">مباشر</div>
+    <h2 class="sec-title">أخبار ومنشورات المكتب</h2>
+    <p class="lead">آخر ما نشره هذا المكتب.</p>
+    <div class="news" id="news"><div class="empty">… جارِ التحميل</div></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">© <span id="yr"></span> مؤسسة أثر — <a href="index.html">الرئيسية</a> · <a href="privacy.html">الخصوصية</a></div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/supa.js"></script>
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+const OIC={environment:'🌿',media:'📡',knowledge:'📚',rights:'⚖️',democracy:'🕊️',culture:'🎨',youth:'🌱',community:'🤝'};
+const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const slug=new URLSearchParams(location.search).get('o')||'';
+(async function(){
+  let offices=[]; try{ offices=await Athar.offices(); }catch(e){}
+  const o=offices.find(x=>x.slug===slug);
+  if(!o){
+    document.getElementById('o-name').textContent='المكتب غير موجود';
+    document.getElementById('cr-name').textContent='—';
+    document.getElementById('news').innerHTML='<div class="empty">تحقّق من الرابط، أو ارجع إلى <a href="index.html#offices">قائمة المكاتب</a>.</div>';
+    return;
+  }
+  const c=o.color||'#2D6CDF';
+  document.title=o.name_ar+' — مؤسسة أثر';
+  document.getElementById('hero').style.background=`linear-gradient(160deg,${c},#161E3A)`;
+  document.getElementById('badge').textContent=OIC[o.slug]||'●';
+  document.getElementById('o-name').textContent=o.name_ar;
+  document.getElementById('cr-name').textContent=o.name_ar;
+  document.getElementById('o-tag').textContent=o.tagline||'';
+  document.getElementById('joinbtn').href='join.html?o='+encodeURIComponent(o.slug);
+  if(o.description){
+    document.getElementById('o-desc').textContent=o.description;
+    document.getElementById('about-sec').style.display='block';
+  }
+  // منشورات المكتب
+  let posts=[]; try{ posts=await Athar.officePosts(o.id); }catch(e){}
+  const pub=(posts||[]).filter(p=>p.published===true);
+  const g=document.getElementById('news');
+  g.innerHTML = pub.length ? pub.map(p=>{
+    const d=new Date(p.created_at).toLocaleDateString('ar');
+    const cv=p.cover_url?`<img src="${esc(p.cover_url)}" alt="" style="width:100%;height:100%;object-fit:cover">`:(OIC[o.slug]||'📰');
+    return `<div class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},#161E3A)">${cv}</div>
+      <div class="bd"><h4>${esc(p.title)}</h4><p>${esc((p.body||'').slice(0,140))}</p>
+      <div class="dt">${d}</div></div></div>`;
+  }).join('') : '<div class="empty">لا منشورات منشورة بعد في هذا المكتب.</div>';
+})();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>

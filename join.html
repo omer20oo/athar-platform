@@ -7,6 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <title>انضم إلى مؤسسة أثر</title>
 <link rel="stylesheet" href="assets/theme.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#161E3A">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="icon" href="assets/img/icon-192.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7}
@@ -92,8 +96,12 @@ let OFFICES=[];
     OFFICES=await Athar.offices();
     const sel=document.getElementById('f-office');
     sel.innerHTML='<option value="">اختر المكتب…</option>'+OFFICES.map(o=>`<option value="${o.id}">${o.name_ar}</option>`).join('');
+    // اختيار المكتب مسبقاً لو جاء الزائر من صفحة مكتب (?o=slug)
+    const pre=new URLSearchParams(location.search).get('o');
+    if(pre){ const m=OFFICES.find(o=>o.slug===pre); if(m) sel.value=m.id; }
   }catch(e){ document.getElementById('f-office').innerHTML='<option value="">تعذّر تحميل المكاتب</option>'; }
 })();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 function showErr(m){const e=document.getElementById('err');e.textContent=m;e.classList.add('err');}
 async function send(){
   const name=document.getElementById('f-name').value.trim();
