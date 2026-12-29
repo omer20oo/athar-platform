@@ -95,15 +95,29 @@ window.Athar = {
     const { data } = await sb.from('files').select('*, offices(name_ar,color)').order('created_at', { ascending: false });
     return data || [];
   },
-  async uploadFile(file, officeId, uploaderId, title) {
+  // ملفات عامة لمكتب معيّن — للتنزيل من الموقع العام (الزوّار)
+  async publicFiles(officeId) {
+    const { data } = await sb.from('files').select('*').eq('office_id', officeId).eq('is_public', true)
+      .order('created_at', { ascending: false });
+    return data || [];
+  },
+  async uploadFile(file, officeId, uploaderId, title, isPublic = false) {
+    const bucket = isPublic ? 'docs' : 'files';   // عام → مخزّن docs العام ورابط دائم؛ خاص → مخزّن files برابط موقّع
     const path = `${officeId || 'org'}/${Date.now()}_${file.name}`;
-    const up = await sb.storage.from('files').upload(path, file);
+    const up = await sb.storage.from(bucket).upload(path, file, { contentType: file.type || undefined });
     if (up.error) throw up.error;
+    const public_url = isPublic ? sb.storage.from('docs').getPublicUrl(path).data.publicUrl : null;
     const { error } = await sb.from('files').insert({
-      office_id: officeId, uploader_id: uploaderId, title: title || file.name, path, size_bytes: file.size
+      office_id: officeId, uploader_id: uploaderId, title: title || file.name, path, size_bytes: file.size,
+      is_public: isPublic, public_url
     });
     if (error) throw error;
     return path;
+  },
+  async deleteFile(id, path, isPublic) {
+    await sb.storage.from(isPublic ? 'docs' : 'files').remove([path]);
+    const { error } = await sb.from('files').delete().eq('id', id);
+    if (error) throw error;
   },
   async fileUrl(path) {
     const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600);

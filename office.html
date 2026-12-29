@@ -109,20 +109,28 @@ section{padding:54px 0}
   </div>
 </section>
 
+<section id="docs-sec" style="background:var(--card);display:none">
+  <div class="wrap">
+    <div class="eyebrow" data-i18n="o_docs_eye">ملفات</div>
+    <h2 class="sec-title" data-i18n="o_docs_title">ملفات ومرفقات للتنزيل</h2>
+    <div id="docs" style="margin-top:18px"></div>
+  </div>
+</section>
+
 <footer class="foot">
   <div class="wrap">© <span id="yr"></span> <span data-i18n="o_footname">مؤسسة أثر</span> — <a href="index.html" data-i18n="nav_home">الرئيسية</a> · <a href="privacy.html" data-i18n="o_privacy">الخصوصية</a></div>
 </footer>
 
 <script>
 window.PAGE_I18N={
- ar:{o_join:"انضم لهذا المكتب",o_allnews:"كل الأخبار",o_about:"عن المكتب",o_live:"مباشر",o_sectitle:"أخبار ومنشورات المكتب",o_lead:"آخر ما نشره هذا المكتب.",o_loading:"… جارِ التحميل",o_empty:"لا منشورات منشورة بعد في هذا المكتب.",o_notfound:"المكتب غير موجود",o_notfound_msg:"تحقّق من الرابط، أو ارجع إلى قائمة المكاتب.",o_footname:"مؤسسة أثر",o_privacy:"الخصوصية"},
- en:{o_join:"Join this office",o_allnews:"All news",o_about:"About the office",o_live:"Live",o_sectitle:"Office news and posts",o_lead:"The latest from this office.",o_loading:"… Loading",o_empty:"No published posts in this office yet.",o_notfound:"Office not found",o_notfound_msg:"Check the link, or go back to the offices list.",o_footname:"Athar Foundation",o_privacy:"Privacy"}
+ ar:{o_join:"انضم لهذا المكتب",o_allnews:"كل الأخبار",o_about:"عن المكتب",o_live:"مباشر",o_sectitle:"أخبار ومنشورات المكتب",o_lead:"آخر ما نشره هذا المكتب.",o_loading:"… جارِ التحميل",o_empty:"لا منشورات منشورة بعد في هذا المكتب.",o_notfound:"المكتب غير موجود",o_notfound_msg:"تحقّق من الرابط، أو ارجع إلى قائمة المكاتب.",o_footname:"مؤسسة أثر",o_privacy:"الخصوصية",o_docs_eye:"ملفات",o_docs_title:"ملفات ومرفقات للتنزيل",o_download:"تنزيل"},
+ en:{o_join:"Join this office",o_allnews:"All news",o_about:"About the office",o_live:"Live",o_sectitle:"Office news and posts",o_lead:"The latest from this office.",o_loading:"… Loading",o_empty:"No published posts in this office yet.",o_notfound:"Office not found",o_notfound_msg:"Check the link, or go back to the offices list.",o_footname:"Athar Foundation",o_privacy:"Privacy",o_docs_eye:"Files",o_docs_title:"Files & documents to download",o_download:"Download"}
 };
 </script>
 <script src="assets/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js?v=2"></script>
+<script src="assets/supa.js?v=5"></script>
 <script src="assets/push.js?v=2"></script>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
@@ -130,7 +138,7 @@ const OIC={environment:'🌿',media:'📡',knowledge:'📚',rights:'⚖️',demo
 const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 const tx=(o,ar,en)=>(window.LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
 const slug=new URLSearchParams(location.search).get('o')||'';
-let OFF=null, POSTS=[], FOUND=true;
+let OFF=null, POSTS=[], DOCS=[], FOUND=true;
 function render(){
   if(FOUND && !OFF) return;
   if(!FOUND){
@@ -159,6 +167,11 @@ function render(){
       <div class="bd"><h4>${esc(title)}</h4><p>${esc(body.slice(0,140))}</p>
       <div class="dt">${d}</div></div></div>`;
   }).join('') : '<div class="empty">'+esc(T('o_empty'))+'</div>';
+  const dsec=document.getElementById('docs-sec'), del=document.getElementById('docs');
+  if(DOCS&&DOCS.length){
+    del.innerHTML=DOCS.map(f=>`<a href="${esc(f.public_url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--snow);text-decoration:none;color:var(--ink);font-weight:700;margin-bottom:10px"><span style="font-size:1.3rem">📄</span><span style="flex:1">${esc(f.title)}</span><span style="background:rgba(45,108,223,.12);color:var(--blue);padding:5px 12px;border-radius:999px;font-size:.85rem;white-space:nowrap">${esc(T('o_download'))} ⬇</span></a>`).join('');
+    dsec.style.display='block';
+  } else { dsec.style.display='none'; }
 }
 window.onLangChange=function(){ render(); };
 (async function(){
@@ -166,6 +179,7 @@ window.onLangChange=function(){ render(); };
   OFF=offices.find(x=>x.slug===slug);
   if(!OFF){ FOUND=false; render(); return; }
   try{ POSTS=await Athar.officePosts(OFF.id); }catch(e){ POSTS=[]; }
+  try{ DOCS=await Athar.publicFiles(OFF.id); }catch(e){ DOCS=[]; }
   render();
 })();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
