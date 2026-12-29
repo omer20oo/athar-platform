@@ -169,7 +169,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=8"></script>
+<script src="../assets/supa.js?v=9"></script>
 <script src="../assets/push.js?v=3"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -226,9 +226,12 @@ async function doAuth(){
     showErr(m); reset();
   }
 }
-async function enterApp(){
+async function enterApp(restore){
   const p=await Athar.myProfile();
-  if(!p){ showErr('تعذّر تحميل ملفك — تأكد من الاتصال وحاول ثانية.'); await Athar.signOut(); return false; }
+  if(!p){
+    if(restore) return false;   // استعادة جلسة: فشل مؤقت — لا تمسح الجلسة، نحاول ثانية
+    showErr('تعذّر تحميل ملفك — تأكد من الاتصال وحاول ثانية.'); await Athar.signOut(); return false;
+  }
   if(!p.is_active){
     showErr('حسابك قيد المراجعة من الأدمن ⏳ — ستدخل بعد الموافقة.');
     document.getElementById('app').classList.add('hidden');
@@ -253,7 +256,12 @@ async function enterApp(){
   return true;
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
-(async()=>{ if(await Athar.session()) enterApp(); })();
+(async()=>{
+  if(!(await Athar.session())) return;        // لا جلسة محفوظة → تبقى شاشة الدخول
+  let ok=false;
+  for(let i=0;i<4 && !ok;i++){ ok=await enterApp(true); if(!ok) await new Promise(r=>setTimeout(r,700)); }
+  // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
+})();
 
 const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});

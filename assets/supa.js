@@ -21,9 +21,13 @@ window.Athar = {
   async signOut() { await sb.auth.signOut(); },
   async session() { return (await sb.auth.getSession()).data.session; },
   async myProfile() {
-    const u = (await sb.auth.getUser()).data.user;
+    // getSession() يقرأ الجلسة المحفوظة محلياً (ويجدّدها عند اللزوم) بلا طلب شبكة يفشل
+    // بعد انتهاء صلاحية التوكن — بعكس getUser() الذي كان يُرجِع null فيسبّب تسجيل خروج خاطئ عند العودة.
+    const { data: s } = await sb.auth.getSession();
+    const u = s.session && s.session.user;
     if (!u) return null;
-    const { data } = await sb.from('profiles').select('*, offices(*)').eq('id', u.id).single();
+    const { data, error } = await sb.from('profiles').select('*, offices(*)').eq('id', u.id).single();
+    if (error) return null;
     return data;
   },
   // ----- المكاتب -----
