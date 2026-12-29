@@ -1,5 +1,5 @@
 // Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
-const CACHE = 'athar-v4';
+const CACHE = 'athar-v5';
 const SHELL = [
   './', './index.html', './news.html', './join.html', './office.html',
   './privacy.html', './app/', './app/index.html',
@@ -12,7 +12,12 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // Precache per-item: a single missing/404 URL must NOT abort the whole install (addAll is atomic).
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => Promise.allSettled(SHELL.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
@@ -22,14 +27,35 @@ self.addEventListener('activate', e => {
   );
 });
 
+// نخزّن فقط الاستجابات السليمة (لا 404/500 ولا opaque) حتى لا يُخدَّم خطأ من الكاش لاحقاً
+function putGood(req, r) {
+  if (r && r.ok && r.type === 'basic') {
+    const cp = r.clone();
+    caches.open(CACHE).then(c => c.put(req, cp));
+  }
+  return r;
+}
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
+  const req = e.request;
+  const u = new URL(req.url);
   // لا نتدخّل إطلاقاً في طلبات Supabase أو أي نطاق خارجي — تمرّ كما هي
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (req.method !== 'GET' || u.origin !== location.origin) return;
+
+  const isNav = req.mode === 'navigate';
+  // الأصول الثابتة/المُبصَّمة (?v= أو css/js/صور): الكاش أولاً — لا إعادة تنزيل في كل زيارة
+  const isStatic = u.search.includes('v=') || /\.(css|js|png|jpe?g|svg|webp|ico|woff2?)$/i.test(u.pathname);
+
+  if (isStatic && !isNav) {
+    e.respondWith(
+      caches.match(req).then(m => m || fetch(req).then(r => putGood(req, r)))
+    );
+    return;
+  }
+  // صفحات HTML/التنقّل: الشبكة أولاً مع احتياطي من الكاش
   e.respondWith(
-    fetch(e.request)
-      .then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
+    fetch(req)
+      .then(r => putGood(req, r))
+      .catch(() => caches.match(req).then(m => m || (isNav ? caches.match('./index.html') : Response.error())))
   );
 });
 

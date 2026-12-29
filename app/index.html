@@ -125,11 +125,13 @@ th{color:var(--gray);font-size:.82rem}
     <img src="../assets/img/logo-light.png" alt="أثر">
     <h1>منصّة أثر</h1>
     <p>لوحة الفرق والتواصل الداخلي</p>
-    <div class="field" id="f-name" style="display:none"><label>الاسم الكامل</label><input id="in-name" placeholder="اكتب اسمك"></div>
-    <div class="field"><label>البريد الإلكتروني</label><input id="in-email" type="email" placeholder="you@athar.org"></div>
-    <div class="field"><label>كلمة السر</label><input id="in-pass" type="password" placeholder="••••••••"></div>
-    <div id="login-err" style="color:var(--danger);font-size:.85rem;margin-bottom:10px;display:none"></div>
-    <button class="btn btn-primary" id="btn-auth" onclick="doAuth()">دخول</button>
+    <form id="authform" onsubmit="doAuth();return false;">
+    <div class="field" id="f-name" style="display:none"><label for="in-name">الاسم الكامل</label><input id="in-name" placeholder="اكتب اسمك"></div>
+    <div class="field"><label for="in-email">البريد الإلكتروني</label><input id="in-email" type="email" placeholder="you@athar.org"></div>
+    <div class="field"><label for="in-pass">كلمة السر</label><input id="in-pass" type="password" placeholder="••••••••"></div>
+    <div id="login-err" role="alert" style="color:var(--danger);font-size:.85rem;margin-bottom:10px;display:none"></div>
+    <button class="btn btn-primary" id="btn-auth" type="submit">دخول</button>
+    </form>
     <div class="note">ليس لديك حساب؟ <a id="toggle-mode" style="color:var(--blue);cursor:pointer" onclick="toggleMode()">أنشئ حساباً</a></div>
   </div>
 </div>
@@ -162,7 +164,6 @@ th{color:var(--gray);font-size:.82rem}
         <div class="avatar" id="avatar" title="خروج" onclick="logout()">ع</div>
       </div>
     </div>
-    <div class="demo-banner">✅ متصل بقاعدة البيانات — الحسابات والمحتوى والمحادثات تعمل فعلياً.</div>
     <div class="content" id="content"></div>
   </main>
 </div>
@@ -170,7 +171,7 @@ th{color:var(--gray);font-size:.82rem}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/supa.js?v=10"></script>
-<script src="../assets/push.js?v=3"></script>
+<script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
@@ -211,7 +212,11 @@ async function doAuth(){
     if(signupMode){
       if(!name) throw new Error('اكتب اسمك');
       const r=await Athar.signUp(email,pass,name);
-      if(r.session){ const ok=await enterApp(); if(!ok) reset(); return; }   // تأكيد معطّل → دخول مباشر
+      if(r.session){                                    // تأكيد معطّل → دخول مباشر (مع إعادة محاولة إن تأخّر إنشاء الملف)
+        let ok=false;
+        for(let i=0;i<4&&!ok;i++){ ok=await enterApp(i<3); if(!ok&&i<3) await new Promise(res=>setTimeout(res,700)); }
+        if(!ok) reset(); return;
+      }
       showErr('تم إنشاء حسابك ✅ سجّل الدخول الآن — سيُفعّل بعد موافقة الأدمن.');
       toggleMode(); reset(); return;
     }
@@ -238,7 +243,7 @@ async function enterApp(restore){
     document.getElementById('login').classList.remove('hidden');
     await Athar.signOut(); return false;
   }
-  state.id=p.id; state.name=p.full_name; state.role=p.app_role;
+  state.id=p.id; state.name=p.full_name; state.role=p.app_role||'member';
   state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب'; state.office_slug=p.offices?p.offices.slug:null;
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
@@ -577,18 +582,24 @@ function initChat(){
   loadMsgs();
 }
 async function loadMsgs(){
+  const ch=window._cur;                                     // ثبّت القناة قبل أي await
   const _ml=document.getElementById('msglist'); if(!_ml) return;
-  if(!window._cur){_ml.innerHTML='<div style="color:var(--gray)">لا قنوات متاحة.</div>';return;}
-  const msgs=await Athar.messages(window._cur);
-  const ml=document.getElementById('msglist');
+  if(!ch){_ml.innerHTML='<div style="color:var(--gray)">لا قنوات متاحة.</div>';return;}
+  const msgs=await Athar.messages(ch);
+  if(ch!==window._cur) return;                              // بدّل المستخدم القناة أثناء الجلب
+  const ml=document.getElementById('msglist'); if(!ml) return;   // غادر صفحة المحادثات
+  window._authors=window._authors||{};
+  msgs.forEach(m=>{ if(m.profiles&&m.profiles.full_name) window._authors[m.author_id]=m.profiles.full_name; });
   ml.innerHTML=msgs.map(m=>`<div class="msg ${m.author_id===state.id?'me':''}"><div class="nm">${esc(m.profiles?m.profiles.full_name:'عضو')}</div><div class="b">${esc(m.body)}</div></div>`).join('')||'<div style="color:var(--gray)">لا رسائل بعد.</div>';
   ml.scrollTop=ml.scrollHeight;
-  if(chatSub){sb.removeChannel(chatSub);}
-  chatSub=Athar.subscribeMessages(window._cur, async(m)=>{
+  if(chatSub){sb.removeChannel(chatSub);chatSub=null;}
+  if(ch!==window._cur) return;                              // تأكيد أخير قبل الاشتراك (ربما غادر المستخدم)
+  chatSub=Athar.subscribeMessages(ch, async(m)=>{
     if(m.author_id===state.id) return;                      // رسالتك ظهرت فوراً عند الإرسال — لا تكرّرها
-    const { data:pr }=await sb.from('profiles').select('full_name').eq('id',m.author_id).single();
+    let nm=window._authors[m.author_id];
+    if(!nm){ const { data:pr }=await sb.from('profiles').select('full_name').eq('id',m.author_id).single(); nm=pr?pr.full_name:'عضو'; window._authors[m.author_id]=nm; }
     const ml=document.getElementById('msglist'); if(!ml)return;
-    ml.insertAdjacentHTML('beforeend',`<div class="msg ${m.author_id===state.id?'me':''}"><div class="nm">${esc(pr?pr.full_name:'عضو')}</div><div class="b">${esc(m.body)}</div></div>`);
+    ml.insertAdjacentHTML('beforeend',`<div class="msg"><div class="nm">${esc(nm)}</div><div class="b">${esc(m.body)}</div></div>`);
     ml.scrollTop=ml.scrollHeight;
   });
 }

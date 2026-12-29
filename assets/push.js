@@ -98,7 +98,7 @@
     '.push-modal{background:var(--card,#fff);color:var(--ink);width:100%;max-width:420px;border-radius:22px;border:1px solid var(--line);box-shadow:0 30px 70px rgba(0,0,0,.4);max-height:88vh;overflow:auto;padding:26px}' +
     '.push-modal h3{font-size:1.3rem;margin:0 0 6px}.push-modal .pm-intro{color:var(--gray);font-size:.96rem;line-height:1.7;margin-bottom:18px}' +
     '.push-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}' +
-    '.push-row label{font-weight:600;font-size:1rem}' +
+    '.push-row{cursor:pointer}.push-row>span:first-child{font-weight:600;font-size:1rem}' +
     '.push-sw{position:relative;width:46px;height:26px;flex:none}.push-sw input{opacity:0;width:0;height:0;position:absolute}' +
     '.push-sw span{position:absolute;inset:0;background:var(--line);border-radius:30px;cursor:pointer;transition:.2s}' +
     '.push-sw span::before{content:"";position:absolute;height:20px;width:20px;inset-inline-start:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}' +
@@ -168,7 +168,7 @@
       }).join('');
 
       var teamHtml = currentUser ? (
-        '<div class="push-row"><label>' + t.team + '</label><div class="push-sw"><input type="checkbox" id="pf-msg" ' + (p.messages ? 'checked' : '') + '><span></span></div></div>'
+        '<label class="push-row"><span>' + t.team + '</span><span class="push-sw"><input type="checkbox" id="pf-msg" ' + (p.messages ? 'checked' : '') + '><span></span></span></label>'
       ) : '';
 
       var btns = subscribed
@@ -180,7 +180,7 @@
       modal.innerHTML =
         '<button class="push-x" aria-label="' + t.close + '">×</button>' +
         '<h3>' + t.title + '</h3><p class="pm-intro">' + t.intro + '</p>' +
-        '<div class="push-row"><label>' + t.news + '</label><div class="push-sw"><input type="checkbox" id="pf-news" ' + (newsOn ? 'checked' : '') + '><span></span></div></div>' +
+        '<label class="push-row"><span>' + t.news + '</span><span class="push-sw"><input type="checkbox" id="pf-news" ' + (newsOn ? 'checked' : '') + '><span></span></span></label>' +
         '<div id="pf-offwrap" style="' + (newsOn ? '' : 'display:none') + '">' +
           '<div class="push-q">' + t.offices_q + '</div>' +
           '<div class="push-offs">' +
@@ -303,11 +303,13 @@
 
   function init() {
     injectCSS(); buildOverlay(); placeBell();
-    // keep bell label in sync if language toggles
-    document.addEventListener('athar:langchange', function () {
+    // keep bell label in sync when the site language toggles (i18n.js calls window.onLangChange)
+    var prevOLC = window.onLangChange;
+    window.onLangChange = function () {
+      try { if (typeof prevOLC === 'function') prevOLC.apply(this, arguments); } catch (e) {}
       var b = document.getElementById('pushBell');
       if (b) { b.setAttribute('aria-label', L().bell); b.title = L().bell; }
-    });
+    };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
