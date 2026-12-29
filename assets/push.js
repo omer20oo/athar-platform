@@ -15,14 +15,24 @@
       unsupported: 'متصفحك لا يدعم الإشعارات.', denied: 'الإشعارات محظورة في إعدادات المتصفح — فعّلها من إعدادات الموقع.',
       done: 'تم تفعيل الإشعارات ✓', saved: 'تم حفظ التفضيلات ✓', stopped: 'تم إيقاف الإشعارات',
       ios: 'على آيفون: أضِف الموقع إلى الشاشة الرئيسية أولاً، ثم افتح الموقع منها وفعّل الإشعارات.',
-      close: 'إغلاق', err: 'تعذّر إكمال العملية، حاول مجدداً.', pick: 'اختر مكتباً واحداً على الأقل.' },
+      close: 'إغلاق', err: 'تعذّر إكمال العملية، حاول مجدداً.', pick: 'اختر مكتباً واحداً على الأقل.',
+      before_title: 'قبل التفعيل', before_lead: 'خطوة أخيرة لتصلك الإشعارات:',
+      before_l1: 'سيطلب منك المتصفح السماح بالإشعارات — اختر «السماح».',
+      before_l2: 'لن تصلك إلا الإشعارات التي اخترتها، بلا إزعاج.',
+      before_l3: 'يمكنك تغيير اختياراتك أو إيقاف الإشعارات في أي وقت.',
+      cont: 'متابعة', back: 'رجوع' },
     en: { bell: 'Notifications', title: 'Notifications', intro: 'Turn on notifications to get Athar updates straight to your device.',
       news: 'Foundation news', offices_q: 'Which offices?', all_offices: 'All offices',
       team: 'Team messages & alerts', enable: 'Enable notifications', save: 'Save preferences', off: 'Turn off',
       unsupported: 'Your browser does not support notifications.', denied: 'Notifications are blocked — enable them in your site settings.',
       done: 'Notifications enabled ✓', saved: 'Preferences saved ✓', stopped: 'Notifications turned off',
       ios: 'On iPhone: add the site to your Home Screen first, then open it from there and enable notifications.',
-      close: 'Close', err: 'Could not complete, please try again.', pick: 'Pick at least one office.' }
+      close: 'Close', err: 'Could not complete, please try again.', pick: 'Pick at least one office.',
+      before_title: 'Before you turn on', before_lead: 'One last step to start receiving alerts:',
+      before_l1: 'Your browser will ask for permission — choose "Allow".',
+      before_l2: 'You\'ll only get the notifications you picked, no spam.',
+      before_l3: 'You can change your choices or turn them off anytime.',
+      cont: 'Continue', back: 'Back' }
   };
   function curLang() { var l = window.LANG || document.documentElement.getAttribute('lang') || 'ar'; return l === 'en' ? 'en' : 'ar'; }
   function L() { return STR[curLang()] || STR.ar; }
@@ -101,6 +111,10 @@
     '.push-primary{background:var(--gold);color:#0E3A5C}.push-off{background:transparent;color:var(--gray);border:1px solid var(--line)!important;flex:0 0 auto!important;padding:13px 18px!important}' +
     '.push-msg{font-size:.92rem;margin-top:12px;color:var(--gray);line-height:1.6}.push-msg.ok{color:#1E9E5A}.push-msg.bad{color:#D9534F}' +
     '.push-hint{font-size:.85rem;color:var(--gray);margin-top:14px;line-height:1.6;background:var(--snow);padding:10px 12px;border-radius:12px}' +
+    '.push-lead{color:var(--ink);font-weight:600;font-size:1rem;margin:2px 0 14px}' +
+    '.push-explain{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:13px}' +
+    '.push-explain li{display:flex;gap:11px;align-items:flex-start;font-size:.97rem;line-height:1.65;color:var(--ink)}' +
+    '.push-explain .pc{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#0E3A5C;display:grid;place-items:center;font-size:.82rem;font-weight:800;margin-top:1px}' +
     '.push-x{background:none;border:none;color:var(--gray);font-size:1.5rem;cursor:pointer;float:inline-end;line-height:1;margin:-6px -6px 0 0}';
 
   function injectCSS() {
@@ -232,9 +246,31 @@
       });
     }
 
+    function showExplainer(prefs) {
+      var iosHint = (isIOS && !standalone) ? '<div class="push-hint">' + t.ios + '</div>' : '';
+      modal.innerHTML =
+        '<button class="push-x" aria-label="' + t.close + '">×</button>' +
+        '<h3>' + t.before_title + '</h3>' +
+        '<p class="push-lead">' + t.before_lead + '</p>' +
+        '<ul class="push-explain">' +
+          '<li><span class="pc">1</span><span>' + t.before_l1 + '</span></li>' +
+          '<li><span class="pc">2</span><span>' + t.before_l2 + '</span></li>' +
+          '<li><span class="pc">✓</span><span>' + t.before_l3 + '</span></li>' +
+        '</ul>' +
+        iosHint +
+        '<div class="push-actions">' +
+          '<button class="push-primary" id="pf-continue">' + t.cont + '</button>' +
+          '<button class="push-off" id="pf-back">' + t.back + '</button>' +
+        '</div>' +
+        '<div class="push-msg" id="pf-msgline"></div>';
+      modal.querySelector('.push-x').onclick = close;
+      modal.querySelector('#pf-back').onclick = function () { render(); };
+      var cont = modal.querySelector('#pf-continue');
+      cont.onclick = function () { persist(prefs, t.done, cont); };
+    }
+
     if (enableBtn) enableBtn.onclick = function () {
-      var prefs = readPrefsFromUI(modal);
-      persist(prefs, t.done, enableBtn);
+      showExplainer(readPrefsFromUI(modal));
     };
     if (saveBtn) saveBtn.onclick = function () {
       var prefs = readPrefsFromUI(modal);
