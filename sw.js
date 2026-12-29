@@ -1,5 +1,5 @@
-// Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش)
-const CACHE = 'athar-v2';
+// Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
+const CACHE = 'athar-v3';
 const SHELL = [
   './', './index.html', './news.html', './join.html', './office.html',
   './privacy.html', './app/', './app/index.html',
@@ -29,5 +29,37 @@ self.addEventListener('fetch', e => {
     fetch(e.request)
       .then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
       .catch(() => caches.match(e.request).then(m => m || caches.match('./index.html')))
+  );
+});
+
+// ----- إشعارات Web Push -----
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = {}; }
+  const title = d.title || 'مؤسسة أثر';
+  const opts = {
+    body: d.body || '',
+    icon: d.icon || './assets/img/icon-192.png',
+    badge: './assets/img/icon-192.png',
+    tag: d.tag || undefined,
+    data: { url: d.url || './' },
+    dir: 'auto',
+    lang: d.lang || 'ar'
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        try {
+          if (new URL(c.url).pathname === new URL(target, self.location.origin).pathname && 'focus' in c) return c.focus();
+        } catch (_) {}
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target);
+    })
   );
 });
