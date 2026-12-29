@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://omer20oo.github.io/athar-platform/sitemap.xml
