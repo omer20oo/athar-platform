@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="أثر">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="icon" href="assets/img/icon-192.png">
+<link rel="preload" as="image" href="assets/img/hero/hero1-pyramids.jpg">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -29,8 +30,30 @@ a{color:inherit}
 .nav .links a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .nav .cta{background:var(--coral);color:#fff !important}
 .menu-btn{display:none;background:none;border:0;color:#fff;font-size:1.5rem;cursor:pointer}
-.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:70px 0 84px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset-inline-end:-120px;top:-120px;width:360px;height:360px;background:radial-gradient(circle,rgba(45,108,223,.35),transparent 70%)}
+.hero{background:var(--navy);color:#fff;padding:78px 0 90px;position:relative;overflow:hidden;isolation:isolate}
+/* سلايدشو خلفي متحرك لمعالم السودان */
+/* صورة ثابتة أساسية عشان ما يبقى في وميض فاضي قبل اشتغال الحركة */
+.hero-bg{position:absolute;inset:0;z-index:-2;background:url('assets/img/hero/hero1-pyramids.jpg') center/cover no-repeat}
+.hero-bg .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;
+  animation:heroKen 36s infinite;will-change:opacity,transform}
+.hero-bg .s1{background-image:url('assets/img/hero/hero1-pyramids.jpg');animation-delay:0s}
+.hero-bg .s2{background-image:url('assets/img/hero/hero2-khartoum.jpg');animation-delay:9s}
+.hero-bg .s3{background-image:url('assets/img/hero/hero3-nile.jpg');animation-delay:18s}
+.hero-bg .s4{background-image:url('assets/img/hero/hero4-sunset.jpg');animation-delay:27s}
+@keyframes heroKen{
+  0%{opacity:0;transform:scale(1.06)}
+  3%{opacity:1}
+  22%{opacity:1;transform:scale(1.14)}
+  27%{opacity:0}
+  100%{opacity:0}
+}
+/* طبقة تعتيم عشان النص يبقى واضح فوق الصور */
+.hero-overlay{position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(105deg,rgba(22,30,58,.82) 0%,rgba(22,30,58,.55) 48%,rgba(22,30,58,.28) 100%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(22,30,58,.7),transparent 60%)}
+.hero .eyebrow,.hero h1,.hero p{text-shadow:0 2px 18px rgba(10,14,30,.55)}
+.hero .stats .n{text-shadow:0 2px 14px rgba(10,14,30,.6)}
+@media(prefers-reduced-motion:reduce){ .hero-bg .slide{animation:none;opacity:0} .hero-bg .s1{opacity:1} }
 .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--coral);font-weight:800;letter-spacing:.04em;margin-bottom:16px}
 .eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral)}
 .hero h1{font-size:3rem;font-weight:800;line-height:1.25;margin-bottom:18px;max-width:760px}
@@ -96,6 +119,11 @@ section{padding:70px 0}
 </nav>
 
 <header class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="slide s1"></div><div class="slide s2"></div>
+    <div class="slide s3"></div><div class="slide s4"></div>
+  </div>
+  <div class="hero-overlay" aria-hidden="true"></div>
   <div class="wrap">
     <div class="eyebrow">مؤسسة مدنية سودانية</div>
     <h1>نحو سودانٍ <span class="hl">واعٍ</span> ومستدام</h1>
