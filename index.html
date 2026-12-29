@@ -225,6 +225,15 @@ footer small{color:#9FB0D6;font-weight:700}
   </div>
 </section>
 
+<section id="news">
+  <div class="wrap">
+    <div class="eyebrow">مباشر من المكاتب</div>
+    <h2 class="sec-title">آخر الأخبار والمستجدات</h2>
+    <p class="lead">كل ما تنشره المكاتب من لوحاتها يظهر هنا مباشرة.</p>
+    <div class="cards" id="news-grid" style="margin-top:40px"><div class="card" style="grid-column:1/-1;color:var(--gray)">… جارِ التحميل</div></div>
+  </div>
+</section>
+
 <section id="foundation" class="found">
   <div class="wrap">
     <div>
@@ -267,5 +276,35 @@ footer small{color:#9FB0D6;font-weight:700}
   <div class="wrap"><small style="font-size:.8rem;opacity:.7">* الأرقام من التقرير البيئي ومصادره (FAO، Yale E360، CEOBS).</small></div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/supa.js"></script>
+<script>
+(async function(){
+  try{
+    const posts = await Athar.publishedPosts(6);
+    const grid = document.getElementById('news-grid');
+    if(!posts.length){ grid.innerHTML='<div class="card" style="grid-column:1/-1;color:var(--gray)">لا توجد منشورات بعد.</div>'; }
+    else{
+      grid.innerHTML = posts.map(p=>{
+        const o=p.offices||{}; const c=o.color||'#2D6CDF';
+        const d=new Date(p.created_at).toLocaleDateString('ar');
+        return `<div class="card"><div class="ic" style="background:${c}22;color:${c};font-size:14px;font-weight:800;padding:0 10px;width:auto;height:30px;border-radius:999px">${o.name_ar||'أثر'}</div>
+        <h3 style="font-size:1.1rem">${p.title}</h3>
+        <p style="color:var(--gray);font-size:.95rem">${(p.body||'').slice(0,120)}</p>
+        <div style="color:#9aa3b2;font-size:.8rem;margin-top:8px">${d}</div></div>`;
+      }).join('');
+    }
+    // السوشيال
+    const links = await Athar.socialLinks();
+    const ig = links.find(l=>l.platform==='instagram');
+    if(ig){ document.querySelectorAll('a[href*="instagram"]').forEach(a=>a.href=ig.url); }
+  }catch(e){
+    const grid=document.getElementById('news-grid');
+    if(grid) grid.innerHTML='<div class="card" style="grid-column:1/-1;color:var(--gray)">تعذّر تحميل الأخبار الآن.</div>';
+    console.warn('news load:', e.message);
+  }
+})();
+</script>
 </body>
 </html>

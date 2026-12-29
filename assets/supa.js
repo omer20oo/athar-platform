@@ -1,0 +1,112 @@
+// عميل Supabase المشترك + دوال مساعدة
+// يتطلب تحميل مكتبة supabase-js و config.js قبله.
+const sb = window.supabase.createClient(window.ATHAR.SUPABASE_URL, window.ATHAR.SUPABASE_ANON_KEY);
+window.sb = sb;
+
+window.Athar = {
+  // ----- الحسابات -----
+  async signUp(email, password, fullName) {
+    const { data, error } = await sb.auth.signUp({
+      email, password, options: { data: { full_name: fullName } }
+    });
+    if (error) throw error;
+    return data;
+  },
+  async signIn(email, password) {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    await Athar.log('login', 'تسجيل دخول');
+    return data;
+  },
+  async signOut() { await sb.auth.signOut(); },
+  async session() { return (await sb.auth.getSession()).data.session; },
+  async myProfile() {
+    const u = (await sb.auth.getUser()).data.user;
+    if (!u) return null;
+    const { data } = await sb.from('profiles').select('*, offices(*)').eq('id', u.id).single();
+    return data;
+  },
+  // ----- المكاتب -----
+  async offices() {
+    const { data } = await sb.from('offices').select('*').order('sort');
+    return data || [];
+  },
+  // ----- المنشورات -----
+  async publishedPosts(limit = 20) {
+    const { data } = await sb.from('posts')
+      .select('*, offices(name_ar,color,slug)')
+      .eq('published', true).order('created_at', { ascending: false }).limit(limit);
+    return data || [];
+  },
+  async officePosts(officeId) {
+    const { data } = await sb.from('posts').select('*').eq('office_id', officeId)
+      .order('created_at', { ascending: false });
+    return data || [];
+  },
+  async createPost(p) {
+    const { data, error } = await sb.from('posts').insert(p).select().single();
+    if (error) throw error; return data;
+  },
+  // ----- الفريق -----
+  async teamOf(officeId) {
+    const { data } = await sb.from('profiles').select('*').eq('office_id', officeId).eq('is_active', true);
+    return data || [];
+  },
+  // ----- المنتدى -----
+  async threads() {
+    const { data } = await sb.from('threads').select('*, profiles(full_name)')
+      .order('created_at', { ascending: false });
+    return data || [];
+  },
+  async createThread(t) {
+    const { data, error } = await sb.from('threads').insert(t).select().single();
+    if (error) throw error; return data;
+  },
+  // ----- المحادثات -----
+  async channels() { const { data } = await sb.from('channels').select('*').order('created_at'); return data || []; },
+  async messages(channelId) {
+    const { data } = await sb.from('messages').select('*, profiles(full_name)')
+      .eq('channel_id', channelId).order('created_at').limit(100);
+    return data || [];
+  },
+  async sendMessage(channelId, authorId, body) {
+    const { error } = await sb.from('messages').insert({ channel_id: channelId, author_id: authorId, body });
+    if (error) throw error;
+  },
+  subscribeMessages(channelId, cb) {
+    return sb.channel('msg-' + channelId)
+      .on('postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: 'channel_id=eq.' + channelId },
+        payload => cb(payload.new))
+      .subscribe();
+  },
+  // ----- الملفات -----
+  async officeFiles() {
+    const { data } = await sb.from('files').select('*, offices(name_ar,color)').order('created_at', { ascending: false });
+    return data || [];
+  },
+  async uploadFile(file, officeId, uploaderId, title) {
+    const path = `${officeId || 'org'}/${Date.now()}_${file.name}`;
+    const up = await sb.storage.from('files').upload(path, file);
+    if (up.error) throw up.error;
+    const { error } = await sb.from('files').insert({
+      office_id: officeId, uploader_id: uploaderId, title: title || file.name, path, size_bytes: file.size
+    });
+    if (error) throw error;
+    return path;
+  },
+  fileUrl(path) { return sb.storage.from('files').getPublicUrl(path).data.publicUrl; },
+  // ----- السوشيال -----
+  async socialLinks() { const { data } = await sb.from('social_links').select('*').order('sort'); return data || []; },
+  // ----- السجل الأمني -----
+  async log(action, detail, status = 'ok') {
+    const u = (await sb.auth.getUser()).data.user;
+    if (!u) return;
+    await sb.from('audit_log').insert({ user_id: u.id, action, detail, status });
+  },
+  async auditLog(limit = 30) {
+    const { data } = await sb.from('audit_log').select('*, profiles(full_name)')
+      .order('created_at', { ascending: false }).limit(limit);
+    return data || [];
+  }
+};
