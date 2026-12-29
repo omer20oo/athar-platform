@@ -1,0 +1,13 @@
+/* هوية أثر — ملف الثيم المشترك */
+@font-face{font-family:'Tajawal';font-weight:700;font-display:swap;src:url(fonts/Tajawal-Bold.ttf) format('truetype');}
+@font-face{font-family:'Tajawal';font-weight:800;font-display:swap;src:url(fonts/Tajawal-ExtraBold.ttf) format('truetype');}
+:root{
+  --navy:#161E3A; --navy2:#1F2A4D; --blue:#2D6CDF; --coral:#FF6B35;
+  --snow:#F5F7FA; --gray:#4A5568; --line:rgba(22,30,58,.10);
+  --ok:#10B981; --warn:#F59E0B; --danger:#EF4444; --card:#fff;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',system-ui,sans-serif;font-weight:700;color:var(--navy);background:var(--snow);-webkit-font-smoothing:antialiased;line-height:1.7}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-weight:800;line-height:1.3}
