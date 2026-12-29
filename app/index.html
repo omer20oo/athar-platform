@@ -224,6 +224,8 @@ async function enterApp(){
   if(!p){ showErr('لم يُعثر على الملف الشخصي'); return; }
   if(!p.is_active && p.app_role==='member'){
     showErr('حسابك قيد المراجعة من الأدمن ⏳ — ستدخل بعد الموافقة.');
+    document.getElementById('app').classList.add('hidden');
+    document.getElementById('login').classList.remove('hidden');
     await Athar.signOut(); return;
   }
   state.id=p.id; state.name=p.full_name; state.role=p.app_role;
@@ -491,6 +493,7 @@ async function loadMsgs(){
   ml.scrollTop=ml.scrollHeight;
   if(chatSub){sb.removeChannel(chatSub);}
   chatSub=Athar.subscribeMessages(window._cur, async(m)=>{
+    if(m.author_id===state.id) return;                      // رسالتك ظهرت فوراً عند الإرسال — لا تكرّرها
     const { data:pr }=await sb.from('profiles').select('full_name').eq('id',m.author_id).single();
     const ml=document.getElementById('msglist'); if(!ml)return;
     ml.insertAdjacentHTML('beforeend',`<div class="msg ${m.author_id===state.id?'me':''}"><div class="nm">${esc(pr?pr.full_name:'عضو')}</div><div class="b">${esc(m.body)}</div></div>`);
@@ -500,7 +503,11 @@ async function loadMsgs(){
 async function sendMsg(){
   const i=document.getElementById('msgin'); const v=i.value.trim(); if(!v||!window._cur)return;
   i.value='';
-  try{ await Athar.sendMessage(window._cur,state.id,v); }catch(e){ alert('تعذّر الإرسال: '+e.message); }
+  try{
+    await Athar.sendMessage(window._cur,state.id,v);
+    const ml=document.getElementById('msglist');            // عرض فوري لرسالتك (لا ننتظر صدى الـrealtime)
+    if(ml){ ml.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="nm">${esc(state.name)}</div><div class="b">${esc(v)}</div></div>`); ml.scrollTop=ml.scrollHeight; }
+  }catch(e){ i.value=v; alert('تعذّر الإرسال: '+e.message); }
 }
 </script>
 </body>
