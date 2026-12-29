@@ -169,7 +169,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=3"></script>
+<script src="../assets/supa.js?v=4"></script>
 <script src="../assets/push.js?v=2"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -285,8 +285,13 @@ team: async()=>{
     <div class="grid g2">${team.map(m=>`<div class="member"><div class="av" style="background:${avColor(m.full_name)}">${esc((m.full_name||'ع')[0])}</div><div><div class="nm">${esc(m.full_name)}</div><div class="rl">${esc(m.role_title||'عضو')}</div></div><span class="tag t-blue" style="margin-inline-start:auto">${m.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></div>`).join('')||'<div class="card" style="color:var(--gray)">لا أعضاء في مكتبك بعد.</div>'}</div></div>`;
 },
 posts: async()=>{
-  const posts=await Athar.officePosts(state.office_id);
+  const admin=state.role==='platform_admin';
+  const offs=admin?await Athar.offices():[];
+  const posts=admin?await Athar.allPosts():await Athar.officePosts(state.office_id);
+  const officeSel=admin?`<label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">المكتب</label>
+    <select class="inp" id="np-office">${offs.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select>`:'';
   const form=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ منشور جديد (يظهر على الموقع عند النشر)</h4>
+    ${officeSel}
     <input class="inp" id="np-title" placeholder="العنوان">
     <textarea class="inp" id="np-body" rows="3" placeholder="النص"></textarea>
     <label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">صورة الخبر (اختياري)</label>
@@ -294,9 +299,9 @@ posts: async()=>{
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="np-pub" checked> نشر على الموقع مباشرة</label>
     <button class="btn btn-primary btn-sm" onclick="addPost()">نشر</button>
     <div id="np-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
-  return `<div class="page"><h3 class="ptitle">منشورات ${esc(state.team)}</h3><p class="psub">${canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط'}</p>
+  return `<div class="page"><h3 class="ptitle">${admin?'منشورات كل المكاتب':'منشورات '+esc(state.team)}</h3><p class="psub">${admin?'أدمن المؤسسة — تنشر وتحذف لأي مكتب':(canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط')}</p>
     ${form}
-    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span></h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div>${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);margin-top:10px" onclick="delPost('${p.id}')">حذف 🗑️</button>`:''}</div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
+    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span>${admin&&p.offices?` <span class="tag t-blue">${esc(p.offices.name_ar)}</span>`:''}</h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div>${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);margin-top:10px" onclick="delPost('${p.id}')">حذف 🗑️</button>`:''}</div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
 },
 forum: async()=>{
   const th=await Athar.threads();
@@ -316,12 +321,17 @@ chat: async()=>{
     <div class="composer"><input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div></div></div>`;
 },
 files: async()=>{
+  const admin=state.role==='platform_admin';
+  const offs=admin?await Athar.offices():[];
   let files=await Athar.officeFiles();
   files=await Promise.all(files.map(async f=>({...f, url: await Athar.fileUrl(f.path).catch(()=>null)})));
-  const up=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ رفع ملف (يتاح للتنزيل على الموقع)</h4>
-    <input class="inp" id="fl-title" placeholder="اسم الملف (اختياري)"><input class="inp" id="fl-file" type="file">
+  const officeSel=admin?`<label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">المكتب</label>
+    <select class="inp" id="fl-office">${offs.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select>`:'';
+  const up=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ رفع ملف (PDF أو مستند — يتاح للتنزيل)</h4>
+    ${officeSel}
+    <input class="inp" id="fl-title" placeholder="اسم الملف (اختياري)"><input class="inp" id="fl-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
     <button class="btn btn-primary btn-sm" onclick="uploadFile()">رفع</button><div id="fl-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
-  return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">رفع وتنزيل مرفقات المكاتب</p>${up}
+  return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">${admin?'أدمن — ارفع ملفات لأي مكتب':'رفع وتنزيل مرفقات المكاتب'}</p>${up}
     <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800">📎 ${esc(f.title)}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div>${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${f.url}" target="_blank">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}</div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
 },
 joins: async()=>{
@@ -417,10 +427,12 @@ security: async()=>{
 async function addPost(){
   const title=document.getElementById('np-title').value.trim(); if(!title)return;
   const s=document.getElementById('np-status'); const f=document.getElementById('np-cover').files[0];
+  const osel=document.getElementById('np-office'); const officeId=osel?osel.value:state.office_id;
+  if(!officeId){ s.textContent='اختر المكتب أولاً'; return; }
   try{
     let cover_url=null;
     if(f){ s.textContent='… جارِ رفع الصورة'; cover_url=await Athar.uploadImage(f,'covers'); }
-    await Athar.createPost({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('np-body').value.trim(),cover_url,published:document.getElementById('np-pub').checked});
+    await Athar.createPost({office_id:officeId,author_id:state.id,title,body:document.getElementById('np-body').value.trim(),cover_url,published:document.getElementById('np-pub').checked});
     await Athar.log('post','نشر منشور: '+title); go('posts');
   }catch(e){ s.textContent='تعذّر: '+e.message; }
 }
@@ -431,8 +443,11 @@ async function addThread(){
 }
 async function uploadFile(){
   const f=document.getElementById('fl-file').files[0]; if(!f){alert('اختر ملفاً');return;}
-  const s=document.getElementById('fl-status'); s.textContent='… جارِ الرفع';
-  try{ await Athar.uploadFile(f,state.office_id,state.id,document.getElementById('fl-title').value.trim()); await Athar.log('file','رفع ملف: '+f.name); go('files'); }
+  const osel=document.getElementById('fl-office'); const officeId=osel?osel.value:state.office_id;
+  const s=document.getElementById('fl-status');
+  if(!officeId){ s.textContent='اختر المكتب أولاً'; return; }
+  s.textContent='… جارِ الرفع';
+  try{ await Athar.uploadFile(f,officeId,state.id,document.getElementById('fl-title').value.trim()); await Athar.log('file','رفع ملف: '+f.name); go('files'); }
   catch(e){ s.textContent='تعذّر الرفع: '+e.message; }
 }
 async function reviewJoinReq(id,status){

@@ -43,6 +43,12 @@ window.Athar = {
       .order('created_at', { ascending: false });
     return data || [];
   },
+  // كل المنشورات عبر كل المكاتب (للأدمن فقط — RLS يسمح للأدمن برؤية الجميع)
+  async allPosts() {
+    const { data } = await sb.from('posts').select('*, offices(name_ar,color,slug)')
+      .order('created_at', { ascending: false });
+    return data || [];
+  },
   async createPost(p) {
     const { data, error } = await sb.from('posts').insert(p).select().single();
     if (error) throw error; return data;
