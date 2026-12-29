@@ -91,6 +91,11 @@ window.Athar = {
         payload => cb(payload.new))
       .subscribe();
   },
+  async createChannel(name) {
+    const { data, error } = await sb.from('channels').insert({ name }).select().single();
+    if (error) throw error;
+    return data;
+  },
   // ----- الملفات -----
   async officeFiles() {
     const { data } = await sb.from('files').select('*, offices(name_ar,color)').order('created_at', { ascending: false });
@@ -116,9 +121,11 @@ window.Athar = {
     return path;
   },
   async deleteFile(id, path, isPublic) {
-    await sb.storage.from(isPublic ? 'docs' : 'files').remove([path]);
-    const { error } = await sb.from('files').delete().eq('id', id);
+    // احذف صفّ قاعدة البيانات أولاً (يمرّ عبر RLS)؛ لا تلمس التخزين إلا إذا حُذف صفّ فعلاً
+    const { data, error } = await sb.from('files').delete().eq('id', id).select('id');
     if (error) throw error;
+    if (!data || !data.length) throw new Error('غير مسموح بحذف هذا الملف.');
+    await sb.storage.from(isPublic ? 'docs' : 'files').remove([path]);
   },
   async fileUrl(path) {
     const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600);

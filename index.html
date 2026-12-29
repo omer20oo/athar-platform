@@ -490,7 +490,7 @@ function toggleTheme(){ const cur=document.documentElement.getAttribute('data-th
   try{ _offices=await Athar.offices(); renderOffices(); }
   catch(e){ document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; }
   try{ _posts=await Athar.publishedPosts(3); }catch(e){ _posts=[]; } renderNews();
-  try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=ig.url; }catch(e){}
+  try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=safeUrl(ig.url); }catch(e){}
 })();
 
 async function submitContactForm(e){

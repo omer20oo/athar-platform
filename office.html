@@ -147,6 +147,9 @@ function render(){
     document.getElementById('o-name').textContent=T('o_notfound');
     document.getElementById('cr-name').textContent='—';
     document.getElementById('news').innerHTML='<div class="empty">'+esc(T('o_notfound_msg'))+' <a href="index.html#offices">'+esc(T('nav_offices'))+'</a>.</div>';
+    const jb=document.getElementById('joinbtn'); if(jb)jb.style.display='none';
+    const ab=document.getElementById('about-sec'); if(ab)ab.style.display='none';
+    const ds=document.getElementById('docs-sec'); if(ds)ds.style.display='none';
     return;
   }
   const o=OFF, c=safeCol(o.color), nm=tx(o,'name_ar','name_en'), tg=tx(o,'tagline','tagline_en'), desc=tx(o,'description','description_en');

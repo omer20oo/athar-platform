@@ -134,7 +134,7 @@ window.onLangChange=function(){ buildFilters(); render(); };
       b.classList.add('active');activeFilter=b.dataset.f;render();});
     render();
     const links=await Athar.socialLinks(); const ig=links.find(l=>l.platform==='instagram');
-    if(ig) document.getElementById('ig').href=ig.url;
+    if(ig) document.getElementById('ig').href=safeUrl(ig.url);
   }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">'+esc(T('news_error'))+'</div>'; }
 })();
 </script>

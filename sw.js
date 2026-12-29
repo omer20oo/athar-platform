@@ -1,9 +1,10 @@
 // Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
-const CACHE = 'athar-v3';
+const CACHE = 'athar-v4';
 const SHELL = [
   './', './index.html', './news.html', './join.html', './office.html',
   './privacy.html', './app/', './app/index.html',
   './assets/theme.css', './assets/supa.js', './assets/config.js',
+  './assets/i18n.js', './assets/push.js',
   './assets/img/logo-light.png', './assets/img/logo-dark.png',
   './assets/img/icon-192.png', './assets/img/icon-512.png',
   './assets/img/hero/hero1-pyramids.jpg', './assets/img/hero/hero2-khartoum.jpg',
@@ -28,7 +29,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })
-      .catch(() => caches.match(e.request).then(m => m || caches.match('./index.html')))
+      .catch(() => caches.match(e.request).then(m => m || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())))
   );
 });
 

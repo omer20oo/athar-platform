@@ -169,7 +169,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=6"></script>
+<script src="../assets/supa.js?v=7"></script>
 <script src="../assets/push.js?v=2"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -212,7 +212,7 @@ async function doAuth(){
       if(!name) throw new Error('اكتب اسمك');
       const r=await Athar.signUp(email,pass,name);
       if(r.session){ const ok=await enterApp(); if(!ok) reset(); return; }   // تأكيد معطّل → دخول مباشر
-      showErr('تم إنشاء الحساب ✅ أرسلنا رابط تأكيد إلى بريدك، افتحه ثم عُد وسجّل الدخول.');
+      showErr('تم إنشاء حسابك ✅ سجّل الدخول الآن — سيُفعّل بعد موافقة الأدمن.');
       toggleMode(); reset(); return;
     }
     await Athar.signIn(email,pass);
@@ -220,7 +220,9 @@ async function doAuth(){
   }catch(e){
     let m=e.message||'تعذّر الدخول';
     if(/not confirmed/i.test(m)) m='لم تؤكّد بريدك بعد — افتح رابط التأكيد في إيميلك ثم حاول.';
-    if(/Invalid login/i.test(m)) m='البريد أو كلمة السر غير صحيحة.';
+    else if(/Invalid login/i.test(m)) m='البريد أو كلمة السر غير صحيحة.';
+    else if(/already registered|already exists/i.test(m)){ m='هذا البريد مسجّل — سجّل الدخول بدلاً من إنشاء حساب.'; if(signupMode) toggleMode(); }
+    else if(!/[؀-ۿ]/.test(m)) m='تعذّرت العملية — تأكد من بياناتك وحاول مرة أخرى.';
     showErr(m); reset();
   }
 }
@@ -321,6 +323,7 @@ chat: async()=>{
   const chans=await Athar.channels();
   window._chans=chans; window._cur=(window._lastChan&&chans.some(c=>c.id===window._lastChan))?window._lastChan:(chans[0]?chans[0].id:null);
   return `<div class="page"><h3 class="ptitle">المحادثات</h3><p class="psub">تواصل فوري بين الفرق</p>
+    ${canEdit()?`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="new-chan" class="inp" style="margin:0;max-width:260px" placeholder="اسم قناة جديدة (مثلاً: # المشاريع)"><button class="btn btn-primary btn-sm" onclick="addChannel()">+ قناة</button></div>`:''}
     <div class="chat-wrap"><div class="chan" id="chanlist">${chans.map(c=>`<div class="c ${c.id===window._cur?'active':''}" data-c="${c.id}">${esc(c.name)}</div>`).join('')}</div>
     <div class="msgs"><div class="msglist" id="msglist"><div style="color:var(--gray)">…</div></div>
     <div class="composer"><input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div></div></div>`;
@@ -339,7 +342,7 @@ files: async()=>{
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="fl-public"> ملف عام — يظهر للتنزيل على صفحة المكتب بالموقع</label>
     <button class="btn btn-primary btn-sm" onclick="uploadFile()">رفع</button><div id="fl-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">${admin?'أدمن — ارفع ملفات لأي مكتب':'رفع وتنزيل مرفقات المكاتب'}</p>${up}
-    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800">📎 ${esc(f.title)} ${f.is_public?'<span class="tag t-green">عام</span>':'<span class="tag t-gray">داخلي</span>'}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><div style="display:flex;gap:6px;align-items:center">${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delFile('${f.id}')">🗑️</button>`:''}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
+    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800">📎 ${esc(f.title)} ${f.is_public?'<span class="tag t-green">عام</span>':'<span class="tag t-gray">داخلي</span>'}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><div style="display:flex;gap:6px;align-items:center">${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}${(canEdit()&&(f.office_id===state.office_id||state.role==='platform_admin'))?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delFile('${f.id}')">🗑️</button>`:''}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
 },
 joins: async()=>{
   const reqs=await Athar.joinRequests();
@@ -445,8 +448,10 @@ async function addPost(){
 }
 async function addThread(){
   const title=document.getElementById('nt-title').value.trim(); if(!title)return;
-  await Athar.createThread({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('nt-body').value.trim(),category:document.getElementById('nt-cat').value.trim()});
-  go('forum');
+  try{
+    await Athar.createThread({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('nt-body').value.trim(),category:document.getElementById('nt-cat').value.trim()});
+    go('forum');
+  }catch(e){ alert('تعذّر نشر الموضوع: '+e.message); }
 }
 async function uploadFile(){
   const f=document.getElementById('fl-file').files[0]; if(!f){alert('اختر ملفاً');return;}
@@ -463,6 +468,11 @@ async function delFile(id){
   if(!confirm('حذف هذا الملف نهائياً؟ لا يمكن التراجع.')) return;
   try{ await Athar.deleteFile(id,f.path,f.is_public); await Athar.log('file','حذف ملف'); go('files'); }
   catch(e){ alert('تعذّر الحذف: '+e.message); }
+}
+async function addChannel(){
+  const el=document.getElementById('new-chan'); const nm=(el?el.value:'').trim(); if(!nm)return;
+  try{ const c=await Athar.createChannel(nm); window._lastChan=c.id; go('chat'); }
+  catch(e){ alert('تعذّر إنشاء القناة: '+e.message); }
 }
 async function reviewJoinReq(id,status){
   if(!confirm(status==='accepted'?'قبول هذا الطلب؟':'رفض هذا الطلب؟')) return;
@@ -494,7 +504,7 @@ async function delPost(id){
 function toCSV(rows){
   if(!rows||!rows.length) return '';
   const cols=Object.keys(rows[0]);
-  const cell=v=>{ if(v==null)return''; v=(typeof v==='object')?JSON.stringify(v):String(v); return '"'+v.replace(/"/g,'""')+'"'; };
+  const cell=v=>{ if(v==null)return''; v=(typeof v==='object')?JSON.stringify(v):String(v); if(/^[=+\-@\t\r]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
   return '﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>cell(r[c])).join(',')).join('\n');
 }
 function downloadCSV(name,text){
