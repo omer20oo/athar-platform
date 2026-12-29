@@ -94,7 +94,7 @@ window.PAGE_I18N={
 <script src="assets/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js?v=2"></script>
+<script src="assets/supa.js?v=10"></script>
 <script src="assets/push.js?v=3"></script>
 <script>
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -112,7 +112,7 @@ function render(){
     const cover=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="">`:'📰';
     const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
     return `<article class="art"><div class="cover" style="background:linear-gradient(135deg,${c},var(--navy))">${cover}</div>
-      <div class="body"><span class="office-tag" style="background:${c}22;color:${c}">${esc(nm)}</span>
+      <div class="body"><span class="office-tag" style="background:${c}22;color:${c}">${esc(nm)}</span>${p.featured?'<span class="office-tag" style="background:#f59e0b22;color:#b45309;margin-inline-start:6px">⭐ مميّز</span>':''}
       <h3>${esc(title)}</h3><p>${esc(body.slice(0,180))}${body.length>180?'…':''}</p>
       <div class="date">${d}</div></div></article>`;
   }).join('');

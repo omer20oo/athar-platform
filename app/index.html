@@ -169,7 +169,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=9"></script>
+<script src="../assets/supa.js?v=10"></script>
 <script src="../assets/push.js?v=3"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -239,7 +239,7 @@ async function enterApp(restore){
     await Athar.signOut(); return false;
   }
   state.id=p.id; state.name=p.full_name; state.role=p.app_role;
-  state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب';
+  state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب'; state.office_slug=p.offices?p.offices.slug:null;
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('teambadge').textContent=state.team;
@@ -300,12 +300,13 @@ team: async()=>{
     <div class="grid g2">${team.map(m=>`<div class="member"><div class="av" style="background:${avColor(m.full_name)}">${esc((m.full_name||'ع')[0])}</div><div><div class="nm">${esc(m.full_name)}</div><div class="rl">${esc(m.role_title||'عضو')}</div></div><span class="tag t-blue" style="margin-inline-start:auto">${m.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></div>`).join('')||'<div class="card" style="color:var(--gray)">لا أعضاء في مكتبك بعد.</div>'}</div></div>`;
 },
 posts: async()=>{
-  const admin=state.role==='platform_admin';
-  const offs=admin?await Athar.offices():[];
-  const posts=admin?await Athar.allPosts():await Athar.officePosts(state.office_id);
-  const officeSel=admin?`<label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">المكتب</label>
-    <select class="inp" id="np-office">${offs.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select>`:'';
-  const form=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ منشور جديد (يظهر على الموقع عند النشر)</h4>
+  const editor=state.role==='platform_admin'||state.office_slug==='media';   // محرّر الأخبار: أدمن المؤسسة أو مكتب الإعلام
+  const canPost=canEdit()||editor;
+  const offs=editor?await Athar.offices():[];
+  const posts=editor?await Athar.allPosts():await Athar.officePosts(state.office_id);
+  const officeSel=editor?`<label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">المكتب</label>
+    <select class="inp" id="np-office">${offs.map(o=>`<option value="${o.id}" ${o.id===state.office_id?'selected':''}>${esc(o.name_ar)}</option>`).join('')}</select>`:'';
+  const form=canPost?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ خبر جديد (يظهر على الموقع عند النشر)</h4>
     ${officeSel}
     <input class="inp" id="np-title" placeholder="العنوان">
     <textarea class="inp" id="np-body" rows="3" placeholder="النص"></textarea>
@@ -314,9 +315,16 @@ posts: async()=>{
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="np-pub" checked> نشر على الموقع مباشرة</label>
     <button class="btn btn-primary btn-sm" onclick="addPost()">نشر</button>
     <div id="np-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
-  return `<div class="page"><h3 class="ptitle">${admin?'منشورات كل المكاتب':'منشورات '+esc(state.team)}</h3><p class="psub">${admin?'أدمن المؤسسة — تنشر وتحذف لأي مكتب':(canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط')}</p>
+  const ttl=state.office_slug==='media'?'إدارة أخبار المؤسسة':(state.role==='platform_admin'?'منشورات كل المكاتب':'منشورات '+esc(state.team));
+  const sub=state.office_slug==='media'?'مكتب الإعلام — راجِع وانشر وبرّز أخبار كل المكاتب على الموقع':(state.role==='platform_admin'?'أدمن المؤسسة — تنشر وتحذف لأي مكتب':(canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط'));
+  return `<div class="page"><h3 class="ptitle">${ttl}</h3><p class="psub">${sub}</p>
     ${form}
-    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span>${admin&&p.offices?` <span class="tag t-blue">${esc(p.offices.name_ar)}</span>`:''}</h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div>${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);margin-top:10px" onclick="delPost('${p.id}')">حذف 🗑️</button>`:''}</div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
+    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span>${p.featured?' <span class="tag t-amber">⭐ مميّز</span>':''}${editor&&p.offices?` <span class="tag t-blue">${esc(p.offices.name_ar)}</span>`:''}</h4><div style="color:var(--gray)">${esc((p.body||'').slice(0,200))}${(p.body||'').length>200?'…':''}</div><div class="meta">${when(p.created_at)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        ${canPost?`<button class="btn btn-sm" onclick="togglePub('${p.id}',${!p.published})">${p.published?'إلغاء النشر':'نشر ✓'}</button>`:''}
+        ${editor?`<button class="btn btn-sm" style="background:rgba(245,158,11,.14);color:#b45309" onclick="toggleFeat('${p.id}',${!p.featured})">${p.featured?'إزالة التمييز':'تمييز ⭐'}</button>`:''}
+        ${canPost?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delPost('${p.id}')">حذف 🗑️</button>`:''}
+      </div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا أخبار بعد.</div>'}</div>`;
 },
 forum: async()=>{
   const th=await Athar.threads();
@@ -530,10 +538,12 @@ async function setUserOffice(id, officeId){
   await Athar.log('office','تعيين مكتب لعضو'); go('admin');
 }
 async function delPost(id){
-  if(!confirm('حذف هذا المنشور نهائياً؟ لا يمكن التراجع.')) return;
-  try{ await Athar.deletePost(id); await Athar.log('post','حذف منشور'); go('posts'); }
+  if(!confirm('حذف هذا الخبر نهائياً؟ لا يمكن التراجع.')) return;
+  try{ await Athar.deletePost(id); await Athar.log('post','حذف خبر'); go('posts'); }
   catch(e){ alert('تعذّر الحذف: '+e.message); }
 }
+async function togglePub(id,val){ try{ await Athar.setPublished(id,val); await Athar.log('post',val?'نشر خبر':'إلغاء نشر خبر'); go('posts'); }catch(e){ alert('تعذّر: '+e.message); } }
+async function toggleFeat(id,val){ try{ await Athar.setFeatured(id,val); await Athar.log('post',val?'تمييز خبر':'إزالة تمييز خبر'); go('posts'); }catch(e){ alert('تعذّر: '+e.message); } }
 function toCSV(rows){
   if(!rows||!rows.length) return '';
   const cols=Object.keys(rows[0]);

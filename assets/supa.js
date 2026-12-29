@@ -39,7 +39,9 @@ window.Athar = {
   async publishedPosts(limit = 20) {
     const { data } = await sb.from('posts')
       .select('*, offices(name_ar,color,slug)')
-      .eq('published', true).order('created_at', { ascending: false }).limit(limit);
+      .eq('published', true)
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false }).limit(limit);
     return data || [];
   },
   async officePosts(officeId) {
@@ -60,6 +62,14 @@ window.Athar = {
   },
   async deletePost(id) {
     const { error } = await sb.from('posts').delete().eq('id', id);
+    if (error) throw error;
+  },
+  async setPublished(id, val) {
+    const { error } = await sb.from('posts').update({ published: val }).eq('id', id);
+    if (error) throw error;
+  },
+  async setFeatured(id, val) {
+    const { error } = await sb.from('posts').update({ featured: val }).eq('id', id);
     if (error) throw error;
   },
   // ----- الفريق -----

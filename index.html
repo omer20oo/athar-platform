@@ -363,7 +363,7 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js?v=2"></script>
+<script src="assets/supa.js?v=10"></script>
 <script src="assets/push.js?v=3"></script>
 <script>
 const I18N={
@@ -457,7 +457,7 @@ function renderNews(){
     const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
     const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="">`:monogram(nm);
     return `<article class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
-      <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>
+      <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>${p.featured?'<span class="ntag" style="background:#f59e0b22;color:#b45309;margin-inline-start:6px">⭐</span>':''}
       <h4>${esc(title)}</h4><p>${esc(body.slice(0,100))}</p>
       <time>${d}</time></div></article>`;
   }).join(''):`<div class="ncard"><div class="bd" style="color:var(--gray)">${esc(I18N[LANG].news_empty)}</div></div>`;
