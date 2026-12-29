@@ -169,7 +169,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=7"></script>
+<script src="../assets/supa.js?v=8"></script>
 <script src="../assets/push.js?v=3"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -255,7 +255,7 @@ async function enterApp(){
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
 (async()=>{ if(await Athar.session()) enterApp(); })();
 
-const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -317,7 +317,24 @@ forum: async()=>{
     <textarea class="inp" id="nt-body" rows="2" placeholder="التفاصيل"></textarea>
     <button class="btn btn-primary btn-sm" onclick="addThread()">نشر الموضوع</button></div>`;
   return `<div class="page"><h3 class="ptitle">منتدى الفريق</h3><p class="psub">نقاشات ومقترحات داخلية</p>${form}
-    ${th.map(t=>`<div class="thread"><div style="flex:1"><h4>${esc(t.title)}</h4><div style="color:var(--gray)">${esc(t.body||'')}</div><div class="meta">${esc(t.profiles?t.profiles.full_name:'عضو')} · ${t.category?`<span class="tag t-blue">${esc(t.category)}</span> · `:''}${when(t.created_at)}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا مواضيع بعد — ابدأ أول نقاش.</div>'}</div>`;
+    ${th.map(t=>{const rc=(t.thread_replies&&t.thread_replies[0])?t.thread_replies[0].count:0;const bp=(t.body||'').slice(0,150);return `<div class="thread" style="cursor:pointer" onclick="openThread('${t.id}')"><div style="flex:1"><h4>${esc(t.title)}</h4><div style="color:var(--gray)">${esc(bp)}${(t.body||'').length>150?'…':''}</div><div class="meta">${esc(t.profiles?t.profiles.full_name:'عضو')} · ${t.category?`<span class="tag t-blue">${esc(t.category)}</span> · `:''}${when(t.created_at)} · <span style="color:var(--gold);font-weight:700">💬 ${rc} ${rc===1?'رد':'ردود'}</span></div></div></div>`;}).join('')||'<div class="card" style="color:var(--gray)">لا مواضيع بعد — ابدأ أول نقاش.</div>'}</div>`;
+},
+thread: async()=>{
+  const id=window._openThread;
+  if(!id) return `<div class="page"><div class="card" style="color:var(--gray)">اختر موضوعاً من المنتدى. <a href="#" onclick="go('forum');return false">رجوع</a></div></div>`;
+  const t=await Athar.thread(id);
+  if(!t) return `<div class="page"><button class="btn btn-sm" onclick="go('forum')" style="margin-bottom:14px">→ رجوع للمنتدى</button><div class="card" style="color:var(--gray)">الموضوع غير موجود أو حُذف.</div></div>`;
+  const reps=await Athar.replies(id);
+  return `<div class="page">
+    <button class="btn btn-sm" onclick="go('forum')" style="margin-bottom:14px">→ رجوع للمنتدى</button>
+    <div class="card"><h3 class="ptitle" style="margin-bottom:6px">${esc(t.title)}</h3>
+      <div class="meta" style="color:var(--gray);font-size:.84rem;margin-bottom:14px">${esc(t.profiles?t.profiles.full_name:'عضو')} · ${t.category?`<span class="tag t-blue">${esc(t.category)}</span> · `:''}${when(t.created_at)}</div>
+      <div style="white-space:pre-wrap;line-height:1.85">${esc(t.body||'')}</div></div>
+    <h4 style="margin:20px 0 10px">الردود (${reps.length})</h4>
+    <div id="replylist">${reps.map(r=>`<div class="thread" style="margin-bottom:10px"><div class="av" style="background:${avColor((r.profiles&&r.profiles.full_name)||'ع')};flex:none">${esc((((r.profiles&&r.profiles.full_name)||'ع'))[0])}</div><div style="flex:1"><div style="white-space:pre-wrap;line-height:1.7">${esc(r.body||'')}</div><div class="meta" style="color:var(--gray);font-size:.82rem;margin-top:6px">${esc(r.profiles?r.profiles.full_name:'عضو')} · ${when(r.created_at)}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ردود بعد — كن أول من يشارك.</div>'}</div>
+    <div class="card" style="margin-top:14px"><textarea class="inp" id="reply-body" rows="3" placeholder="اكتب ردّك ومشاركتك…"></textarea>
+      <button class="btn btn-primary btn-sm" onclick="sendReply('${t.id}')">إرسال الرد</button>
+      <div id="reply-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div></div>`;
 },
 chat: async()=>{
   const chans=await Athar.channels();
@@ -452,6 +469,14 @@ async function addThread(){
     await Athar.createThread({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('nt-body').value.trim(),category:document.getElementById('nt-cat').value.trim()});
     go('forum');
   }catch(e){ alert('تعذّر نشر الموضوع: '+e.message); }
+}
+function openThread(id){ window._openThread=id; go('thread'); }
+async function sendReply(threadId){
+  const el=document.getElementById('reply-body'); const body=(el?el.value:'').trim();
+  const s=document.getElementById('reply-status');
+  if(!body){ if(s)s.textContent='اكتب ردّك أولاً'; return; }
+  try{ await Athar.addReply({thread_id:threadId, author_id:state.id, body}); go('thread'); }
+  catch(e){ if(s)s.textContent='تعذّر إرسال الرد: '+e.message; }
 }
 async function uploadFile(){
   const f=document.getElementById('fl-file').files[0]; if(!f){alert('اختر ملفاً');return;}

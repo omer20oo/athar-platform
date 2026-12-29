@@ -65,13 +65,26 @@ window.Athar = {
   },
   // ----- المنتدى -----
   async threads() {
-    const { data } = await sb.from('threads').select('*, profiles(full_name)')
+    const { data } = await sb.from('threads').select('*, profiles(full_name), thread_replies(count)')
       .order('created_at', { ascending: false });
     return data || [];
+  },
+  async thread(id) {
+    const { data } = await sb.from('threads').select('*, profiles(full_name)').eq('id', id).single();
+    return data;
   },
   async createThread(t) {
     const { data, error } = await sb.from('threads').insert(t).select().single();
     if (error) throw error; return data;
+  },
+  async replies(threadId) {
+    const { data } = await sb.from('thread_replies').select('*, profiles(full_name)')
+      .eq('thread_id', threadId).order('created_at', { ascending: true });
+    return data || [];
+  },
+  async addReply(r) {
+    const { error } = await sb.from('thread_replies').insert(r);
+    if (error) throw error;
   },
   // ----- المحادثات -----
   async channels() { const { data } = await sb.from('channels').select('*').order('created_at'); return data || []; },
