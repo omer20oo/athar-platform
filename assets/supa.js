@@ -172,6 +172,23 @@ window.Athar = {
   },
   // ----- السوشيال -----
   async socialLinks() { const { data } = await sb.from('social_links').select('*').order('sort'); return data || []; },
+  // ----- الإشعارات الداخلية -----
+  async notifications(limit = 30) {
+    const { data } = await sb.from('notifications').select('*')
+      .order('created_at', { ascending: false }).limit(limit);
+    return data || [];
+  },
+  async unreadCount() {
+    const { count } = await sb.from('notifications').select('*', { count: 'exact', head: true }).eq('is_read', false);
+    return count || 0;
+  },
+  async markRead(id) { await sb.from('notifications').update({ is_read: true }).eq('id', id); },
+  async markAllRead() { await sb.from('notifications').update({ is_read: true }).eq('is_read', false); },
+  subscribeNotifications(userId, cb) {
+    return sb.channel('notif:' + userId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, payload => cb(payload.new))
+      .subscribe();
+  },
   // ----- السجل الأمني -----
   async log(action, detail, status = 'ok') {
     const u = (await sb.auth.getUser()).data.user;
