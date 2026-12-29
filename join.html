@@ -54,7 +54,7 @@ body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sa
 
 <main class="wrap">
   <div class="card" id="card">
-    <div class="msg err" id="err"></div>
+    <div class="msg" id="err"></div>
     <div class="field">
       <label>الاسم الكامل <span class="req">*</span></label>
       <input id="f-name" placeholder="اكتب اسمك الكامل" maxlength="200">
@@ -94,7 +94,7 @@ let OFFICES=[];
     sel.innerHTML='<option value="">اختر المكتب…</option>'+OFFICES.map(o=>`<option value="${o.id}">${o.name_ar}</option>`).join('');
   }catch(e){ document.getElementById('f-office').innerHTML='<option value="">تعذّر تحميل المكاتب</option>'; }
 })();
-function showErr(m){const e=document.getElementById('err');e.textContent=m;e.style.display='block';}
+function showErr(m){const e=document.getElementById('err');e.textContent=m;e.classList.add('err');}
 async function send(){
   const name=document.getElementById('f-name').value.trim();
   const office=document.getElementById('f-office').value;
