@@ -25,24 +25,9 @@ async function rpc(fn, body) {
   return text ? JSON.parse(text) : null
 }
 
-const pending = await rpc('push_pending_news', { p_secret: PUSH_SECRET })
-if (!Array.isArray(pending) || pending.length === 0) {
-  console.log('No pending news to send.')
-  process.exit(0)
-}
-
-const done = []
-for (const post of pending) {
-  const payload = JSON.stringify({
-    title: post.office_name ? `أثر — ${post.office_name}` : 'مؤسسة أثر',
-    body: post.title,
-    url: 'https://atharsdn.com/news.html',
-    icon: post.cover_url || 'https://atharsdn.com/assets/img/icon-192.png',
-    tag: `post-${post.post_id}`,
-  })
-  const targets = post.targets || []
+async function sendAll(targets, payload) {
   let ok = 0, fail = 0
-  for (const t of targets) {
+  for (const t of (targets || [])) {
     try {
       await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload)
       ok++
@@ -53,9 +38,45 @@ for (const post of pending) {
       }
     }
   }
-  console.log(`post ${post.post_id}: ${ok} sent, ${fail} failed, ${targets.length} targets`)
-  done.push(post.post_id)
+  return { ok, fail }
 }
 
-if (done.length) await rpc('push_mark_notified', { p_secret: PUSH_SECRET, p_ids: done })
-console.log(`Marked ${done.length} post(s) as notified.`)
+// ----- news notifications -----
+const pending = await rpc('push_pending_news', { p_secret: PUSH_SECRET })
+if (Array.isArray(pending) && pending.length) {
+  const done = []
+  for (const post of pending) {
+    const payload = JSON.stringify({
+      title: post.office_name ? `أثر — ${post.office_name}` : 'مؤسسة أثر',
+      body: post.title,
+      url: 'https://atharsdn.com/news.html',
+      icon: post.cover_url || 'https://atharsdn.com/assets/img/icon-192.png',
+      tag: `post-${post.post_id}`,
+    })
+    const r = await sendAll(post.targets, payload)
+    console.log(`news ${post.post_id}: ${r.ok} sent, ${r.fail} failed, ${(post.targets || []).length} targets`)
+    done.push(post.post_id)
+  }
+  if (done.length) await rpc('push_mark_notified', { p_secret: PUSH_SECRET, p_ids: done })
+  console.log(`Marked ${done.length} news post(s) as notified.`)
+} else {
+  console.log('No pending news.')
+}
+
+// ----- team activity notifications (messages / join requests / contact messages) -----
+const team = await rpc('push_pending_team', { p_secret: PUSH_SECRET })
+if (Array.isArray(team) && team.length) {
+  for (const item of team) {
+    const payload = JSON.stringify({
+      title: item.title || 'منصّة أثر',
+      body: item.body || '',
+      url: 'https://atharsdn.com/app/',
+      icon: 'https://atharsdn.com/assets/img/icon-192.png',
+      tag: 'team',
+    })
+    const r = await sendAll(item.targets, payload)
+    console.log(`team "${item.body}": ${r.ok} sent, ${r.fail} failed, ${(item.targets || []).length} targets`)
+  }
+} else {
+  console.log('No pending team notifications.')
+}
