@@ -130,11 +130,41 @@ window.Athar = {
       .update({ status, reviewed_by: u ? u.id : null, reviewed_at: new Date().toISOString() }).eq('id', id);
     if (error) throw error;
   },
+  // ----- ضغط الصور قبل الرفع (توفير مساحة التخزين) -----
+  async compressImage(file, maxDim = 1600, quality = 0.82) {
+    if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/gif') return file;
+    try {
+      const img = await createImageBitmap(file);
+      let w = img.width, h = img.height;
+      if (Math.max(w, h) > maxDim) { const s = maxDim / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const blob = await new Promise(r => c.toBlob(r, 'image/webp', quality));
+      if (!blob || blob.size >= file.size) return file; // لا نحفظ إلا إذا صغّرنا فعلاً
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+    } catch (e) { return file; }
+  },
   // ----- رفع صورة (غلاف منشور / ملف شخصي) -----
   async uploadImage(file, bucket = 'covers') {
+    file = await Athar.compressImage(file);
     const path = `${Date.now()}_${Math.random().toString(36).slice(2,8)}_${file.name}`;
-    const up = await sb.storage.from(bucket).upload(path, file);
+    const up = await sb.storage.from(bucket).upload(path, file, { contentType: file.type });
     if (up.error) throw up.error;
     return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+  },
+  // ----- رسائل التواصل (نموذج عام → يقرأها الأدمن) -----
+  async submitContact(payload) {
+    const { error } = await sb.from('contact_messages').insert(payload);
+    if (error) throw error;
+  },
+  async contactMessages(status) {
+    let q = sb.from('contact_messages').select('*, offices(name_ar,color)').order('created_at', { ascending: false });
+    if (status) q = q.eq('status', status);
+    const { data } = await q;
+    return data || [];
+  },
+  async reviewContact(id, status) {
+    const { error } = await sb.from('contact_messages').update({ status }).eq('id', id);
+    if (error) throw error;
   }
 };

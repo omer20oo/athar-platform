@@ -145,6 +145,23 @@ section{padding:84px 0}
 .foot a:hover{color:var(--gold)}
 .foot .copy{border-top:1px solid rgba(255,255,255,.1);padding-top:20px;text-align:center;font-size:.86rem;color:#8398AD}
 
+/* تواصل */
+.contact{background:var(--snow)}
+.contact-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start}
+.cform{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px;position:relative}
+.cform .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cform input,.cform textarea{font-family:inherit;font-size:1rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--snow);color:var(--ink);width:100%;transition:border-color .15s}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--gold)}
+.cform textarea{resize:vertical;min-height:120px}
+.cform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.cform .btn{align-self:flex-start}
+.cf-status{font-size:.9rem;margin:0;min-height:1.2em;font-weight:600}
+.cf-status.ok{color:#0F7B5A}.cf-status.err{color:var(--danger)}
+.cinfo{background:var(--navy);color:#fff;border-radius:22px;padding:28px;position:relative;overflow:hidden}
+.cinfo h3{color:#fff;margin-bottom:12px}
+.cinfo .cmail{color:var(--gold);font-weight:600;word-break:break-all;font-size:1.02rem}
+.cinfo .cnote{color:#C6D6E6;margin-top:14px;font-size:.95rem;line-height:1.7}
+
 @media(max-width:860px){
   .nav .links{display:none}
   .menu-btn{display:block}
@@ -153,6 +170,8 @@ section{padding:84px 0}
   .hero h1{font-size:2.3rem}
   .hero p{font-size:1.08rem}
   .about .grid{grid-template-columns:1fr}
+  .contact-grid{grid-template-columns:1fr}
+  .cform .frow{grid-template-columns:1fr}
   .stats{gap:30px}
   .stats .s .n{font-size:1.9rem}
   .sec-title{font-size:1.8rem}
@@ -173,6 +192,7 @@ section{padding:84px 0}
     <a href="#offices">المكاتب</a>
     <a href="news.html">الأخبار</a>
     <a href="#about">عن المؤسسة</a>
+    <a href="#contact">تواصل</a>
     <a href="join.html">انضم إلينا</a>
     <a class="cta" href="app/">دخول الفريق</a>
   </div>
@@ -255,12 +275,40 @@ section{padding:84px 0}
   </div>
 </section>
 
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="sec-title">تواصل معنا</h2>
+      <p class="lead">عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.</p>
+    </div>
+    <div class="contact-grid">
+      <form id="contact-form" class="cform" onsubmit="return submitContactForm(event)">
+        <div class="frow">
+          <input name="name" required maxlength="120" placeholder="الاسم" autocomplete="name">
+          <input name="email" type="email" maxlength="160" placeholder="البريد الإلكتروني (اختياري)" autocomplete="email">
+        </div>
+        <input name="subject" maxlength="160" placeholder="الموضوع (اختياري)">
+        <textarea name="body" required maxlength="4000" rows="5" placeholder="اكتب رسالتك هنا…"></textarea>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn btn-primary" type="submit">إرسال الرسالة</button>
+        <p id="cf-status" class="cf-status" role="status" aria-live="polite"></p>
+      </form>
+      <aside class="cinfo">
+        <span class="blob g" aria-hidden="true" style="inset-block-start:-80px;inset-inline-start:-40px"></span>
+        <h3>البريد الرسمي</h3>
+        <a href="mailto:atharfoundationn@gmail.com" class="cmail">atharfoundationn@gmail.com</a>
+        <p class="cnote">كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
 <footer class="foot">
   <div class="wrap">
     <div class="top">
       <div class="brand-col"><b>مؤسسة أثر</b><span style="font-size:.92rem;color:#9FB4C8">نحو سودانٍ واعٍ ومستدام</span></div>
       <div><b>روابط</b>
-        <a href="#offices">المكاتب</a><a href="news.html">الأخبار</a><a href="join.html">انضم إلينا</a><a href="privacy.html">الخصوصية</a>
+        <a href="#offices">المكاتب</a><a href="news.html">الأخبار</a><a href="#contact">تواصل</a><a href="join.html">انضم إلينا</a><a href="privacy.html">الخصوصية</a>
       </div>
       <div><b>تواصل</b><a href="mailto:atharfoundationn@gmail.com">atharfoundationn@gmail.com</a><a href="https://instagram.com/atharsdn" id="ig">إنستغرام @atharsdn</a><a href="app/">دخول الفريق</a></div>
     </div>
@@ -275,7 +323,7 @@ section{padding:84px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js"></script>
+<script src="assets/supa.js?v=2"></script>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
 const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -308,6 +356,17 @@ function monogram(name){ let s=(name||'').trim().replace(/^مكتب\s+/,'').repl
   }catch(e){}
   try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=ig.url; }catch(e){}
 })();
+async function submitContactForm(e){
+  e.preventDefault();
+  const f=e.target, s=document.getElementById('cf-status');
+  if(f.website.value){ return false; } // فخ السبام
+  const payload={ name:f.name.value.trim(), email:(f.email.value.trim()||null), subject:(f.subject.value.trim()||null), body:f.body.value.trim() };
+  if(!payload.name||!payload.body){ s.textContent='الرجاء كتابة الاسم والرسالة.'; s.className='cf-status err'; return false; }
+  s.textContent='… جارِ الإرسال'; s.className='cf-status';
+  try{ await Athar.submitContact(payload); f.reset(); s.textContent='تم إرسال رسالتك، شكراً لتواصلك معنا.'; s.className='cf-status ok'; }
+  catch(err){ s.textContent='تعذّر الإرسال، تأكد من اتصالك وحاول مرة أخرى.'; s.className='cf-status err'; }
+  return false;
+}
 function okCookie(){ try{localStorage.setItem('athar_cookie','1');}catch(e){} document.getElementById('cookie').style.display='none'; }
 try{ if(!localStorage.getItem('athar_cookie')) document.getElementById('cookie').style.display='block'; }catch(e){}
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
