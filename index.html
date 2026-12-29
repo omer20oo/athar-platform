@@ -141,6 +141,12 @@ html[dir=ltr] .ocard:hover .go svg{transform:translateX(5px)}
 .about-areas li{position:relative;padding-inline-start:20px;color:var(--ink);font-size:1rem;line-height:1.5}
 .about-areas li::before{content:"";position:absolute;inset-inline-start:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--gold)}
 .about-close{color:var(--ink);font-weight:600;font-size:1.14rem;line-height:1.8;border-inline-start:3px solid var(--gold);padding-inline-start:16px;margin-top:24px}
+.about-banner{margin:32px 0 8px;padding:36px 32px;border-radius:24px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;text-align:center;position:relative;overflow:hidden}
+.about-banner::after{content:"";position:absolute;inset-block-start:-60px;inset-inline-end:-60px;width:180px;height:180px;border-radius:50%;background:var(--gold);opacity:.12}
+.about-banner .ab-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'Reem Kufi',sans-serif;font-weight:600;font-size:.92rem;color:var(--gold);margin-bottom:14px;position:relative;z-index:1}
+.about-banner .ab-eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.about-banner h3{font-size:1.8rem;line-height:1.3;color:#fff;margin-bottom:12px;position:relative;z-index:1}
+.about-banner p{max-width:620px;margin:0 auto;color:rgba(255,255,255,.9);font-size:1.06rem;line-height:1.95;position:relative;z-index:1}
 
 /* التذييل */
 .foot{background:var(--navy);color:#9FB4C8;padding:52px 0 28px}
@@ -187,6 +193,8 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
   .hero h1{font-size:2.3rem}
   .hero p{font-size:1.08rem}
   .about-areas{grid-template-columns:1fr}
+  .about-banner{padding:28px 22px}
+  .about-banner h3{font-size:1.42rem}
   .contact-grid{grid-template-columns:1fr}
   .cform .frow{grid-template-columns:1fr}
   .stats{gap:30px}
@@ -297,6 +305,11 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
         <li data-i18n="area_environment">البيئة وقضايا المناخ</li>
       </ul>
       <p data-i18n="about_p3">نؤمن أن الشباب ليسوا مجرد مستفيدين من التغيير، بل شركاء أساسيون في صناعته، وأن الأثر لا يُقاس بحجم الشعارات، بل بما نتركه من نتائج حقيقية.</p>
+      <div class="about-banner">
+        <span class="ab-eyebrow"><span class="dot"></span> <span data-i18n="about_banner_label">رؤيتنا وهدفنا</span></span>
+        <h3 data-i18n="hero_h1">نحو سودانٍ واعٍ ومستدام</h3>
+        <p data-i18n="hero_p">نعمل عبر مكاتب متخصّصة — من البيئة وحقوق الإنسان إلى الإعلام والثقافة والشباب — لنحوّل القيم إلى أثرٍ حقيقي في حياة الناس.</p>
+      </div>
       <p class="about-close" data-i18n="about_close">أثر ليست مجرد اسم، بل فكرة نطمح أن تتحول إلى عمل مستمر وبصمة تبقى.</p>
     </div>
   </div>
@@ -373,6 +386,7 @@ const I18N={
   area_rights:"حقوق الإنسان وتعزيز الكرامة والمواطنة المتساوية",area_civic:"نشر الوعي المدني والديمقراطي",area_knowledge:"المعرفة والبحث والحوار المجتمعي",area_culture:"الثقافة والفنون والإبداع",area_training:"تدريب الشباب وبناء قدراتهم",area_community:"المبادرات المجتمعية والتنمية المستدامة",area_environment:"البيئة وقضايا المناخ",
   about_p3:"نؤمن أن الشباب ليسوا مجرد مستفيدين من التغيير، بل شركاء أساسيون في صناعته، وأن الأثر لا يُقاس بحجم الشعارات، بل بما نتركه من نتائج حقيقية.",
   about_close:"أثر ليست مجرد اسم، بل فكرة نطمح أن تتحول إلى عمل مستمر وبصمة تبقى.",
+  about_banner_label:"رؤيتنا وهدفنا",
   contact_title:"تواصل معنا",contact_lead:"عندك سؤال أو اقتراح أو رغبة في التعاون؟ اكتب لنا وسنقرأ رسالتك ونردّ عليك.",
   ph_name:"الاسم",ph_email:"البريد الإلكتروني (اختياري)",ph_subject:"الموضوع (اختياري)",ph_body:"اكتب رسالتك هنا…",send:"إرسال الرسالة",
   cinfo_h:"البريد الرسمي",cinfo_note:"كل رسالة تصل إلى فريق المؤسسة مباشرة، ونحرص على الردّ في أقرب وقت.",
@@ -400,6 +414,7 @@ const I18N={
   area_rights:"Human rights, dignity, and equal citizenship",area_civic:"Civic and democratic awareness",area_knowledge:"Knowledge, research, and open dialogue",area_culture:"Culture, the arts, and creativity",area_training:"Training young people and building their skills",area_community:"Community initiatives and sustainable development",area_environment:"The environment and the climate",
   about_p3:"We don't see young people as bystanders to change. We see them as the ones who make it happen. And for us, impact isn't about how loud the slogans are — it's about what you actually leave behind.",
   about_close:"Athar isn't just a name. It's an idea we want to grow into steady, lasting work — a mark that stays.",
+  about_banner_label:"Our vision & goal",
   contact_title:"Contact Us",contact_lead:"Have a question, a suggestion, or an idea for collaboration? Write to us — we read every message and reply.",
   ph_name:"Name",ph_email:"Email (optional)",ph_subject:"Subject (optional)",ph_body:"Write your message here…",send:"Send message",
   cinfo_h:"Official email",cinfo_note:"Every message reaches the foundation's team directly, and we reply as soon as we can.",
