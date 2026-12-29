@@ -66,15 +66,17 @@
 
   function saveToDB(sub, prefs, user) {
     var j = sub.toJSON();
-    var row = {
-      endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
-      news: !!prefs.news,
-      office_ids: (prefs.offices === 'all') ? null : prefs.offices,
-      ua: navigator.userAgent.slice(0, 200),
-      updated_at: new Date().toISOString()
-    };
-    if (user) { row.user_id = user.id; row.messages = !!prefs.messages; }
-    return window.sb.from('push_subscriptions').upsert(row, { onConflict: 'endpoint' });
+    // عبر دالة SECURITY DEFINER على السيرفر: الجدول لا يملك سياسة SELECT، فالـupsert
+    // المباشر (return=representation) كان يفشل بخطأ RLS عند الحفظ.
+    return window.sb.rpc('save_push_subscription', {
+      p_endpoint: j.endpoint,
+      p_p256dh: j.keys.p256dh,
+      p_auth: j.keys.auth,
+      p_news: !!prefs.news,
+      p_office_ids: (prefs.offices === 'all') ? null : prefs.offices,
+      p_messages: user ? !!prefs.messages : false,
+      p_ua: navigator.userAgent.slice(0, 200)
+    });
   }
 
   function removeSub() {
