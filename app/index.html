@@ -143,6 +143,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div class="logo"><img src="../assets/img/logo-dark.png" alt="أثر"><b>منصّة أثر</b></div>
     <div class="navitem active" data-p="home"><span class="i">🏠</span> الرئيسية</div>
     <div class="navitem" data-p="notif"><span class="i">🔔</span> الإشعارات<span class="nbadge" id="nb-notif"></span></div>
+    <div class="navitem" data-p="meetings"><span class="i">📅</span> الاجتماعات</div>
     <div class="navitem" data-p="team"><span class="i">👥</span> الفريق</div>
     <div class="navitem" data-p="posts"><span class="i">📰</span> منشورات المكتب</div>
     <div class="navitem" data-p="forum"><span class="i">💬</span> المنتدى</div>
@@ -174,11 +175,18 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=13"></script>
+<script src="../assets/supa.js?v=14"></script>
 <script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
+// الاجتماعات: توقيت السودان ثابت (UTC+2، بلا توقيت صيفي)
+const SD_TZ='Africa/Khartoum';
+const PLAT={zoom:{i:'🎥',n:'Zoom'},instagram:{i:'📸',n:'إنستغرام'},whatsapp:{i:'💬',n:'واتساب'},meet:{i:'🎦',n:'Google Meet'},other:{i:'🔗',n:'رابط'}};
+function fmtSD(iso){ try{ return new Intl.DateTimeFormat('ar',{timeZone:SD_TZ,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(iso)); }catch(e){ return new Date(iso).toLocaleString('ar'); } }
+function sdLocalToUTC(v){ const [d,t]=v.split('T'); const [Y,Mo,D]=d.split('-').map(Number); const [H,Mi]=t.split(':').map(Number); return new Date(Date.UTC(Y,Mo-1,D,H,Mi)-2*3600000).toISOString(); }
+function rel(iso,dur){ const start=new Date(iso).getTime(), now=Date.now(), end=start+(dur||60)*60000; if(now>=start&&now<=end)return{state:'live',txt:'مباشر الآن'}; if(now>end)return{state:'past',txt:'انتهى'}; const s=Math.floor((start-now)/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); return{state:'soon',txt: dd>0?('بعد '+dd+' يوم'): h>0?('بعد '+h+' ساعة'+(m?' و'+m+' د':'')):('بعد '+Math.max(1,m)+' دقيقة')}; }
+function canJoinM(m){ const start=new Date(m.starts_at).getTime(), now=Date.now(), end=start+(m.duration_min||60)*60000; return now>=start-10*60000 && now<=end; }
 function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h);return AV[Math.abs(h)%AV.length];}
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
@@ -224,6 +232,69 @@ async function enablePush(){
     set('تم تفعيل تنبيهات الجوال ✓ — بتوصلك الإشعارات حتى واللوحة مقفولة.',true);
   }catch(e){ set(Notification.permission==='denied'?'الإشعارات محظورة — فعّلها من إعدادات المتصفح للموقع.':'تعذّر التفعيل، حاول مجدداً.'); }
 }
+/* ----- الاجتماعات ----- */
+function mtgCard(m,rs,myStat){
+  const r=rel(m.starts_at,m.duration_min);
+  const going=rs.filter(x=>x.status==='going').length;
+  const plat=PLAT[m.platform]||PLAT.other;
+  const scope=m.offices?('🏢 '+esc(m.offices.name_ar)):'📣 كل المؤسسة';
+  const live=r.state==='live', past=r.state==='past';
+  const host=m.host?esc(m.host.full_name):'';
+  const badge=live?'<span class="tag" style="background:var(--coral);color:#fff">● مباشر الآن</span>':past?'<span class="tag t-gray">انتهى</span>':'<span class="tag t-blue">'+r.txt+'</span>';
+  const canDel=(state.role==='platform_admin'||m.host_id===state.id);
+  const btn=(lbl,st,active,bg)=>`<button class="btn btn-sm" style="width:auto;${active?bg:'background:var(--snow)'}" onclick="rsvp('${m.id}','${st}')">${lbl}</button>`;
+  return `<div class="card" style="margin-bottom:12px;${live?'border-color:var(--coral);box-shadow:0 0 0 2px rgba(255,107,53,.12)':''}">
+    <div style="font-weight:800;font-size:1.05rem">${esc(m.title)} ${badge}</div>
+    ${m.description?`<div style="color:var(--gray);font-size:.9rem;margin-top:4px">${esc(m.description)}</div>`:''}
+    <div style="color:var(--gray);font-size:.84rem;margin-top:6px">🕗 ${fmtSD(m.starts_at)} · ${m.duration_min||60} دقيقة</div>
+    <div style="color:var(--gray);font-size:.82rem;margin-top:3px">${scope} · ${plat.i} ${plat.n} · مضيفه ${host} · ${going} بيحضروا</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+      ${(m.join_url&&!past)?(canJoinM(m)?`<a class="btn btn-sm btn-primary" style="width:auto" href="${esc(safeUrl(m.join_url))}" target="_blank" rel="noopener">${plat.i} انضم</a>`:`<span class="btn btn-sm" style="background:var(--snow);color:var(--gray);width:auto">انضم (يفتح قرب الموعد)</span>`):''}
+      ${m.has_room?`<button class="btn btn-sm" style="background:var(--snow);width:auto" onclick="openMeetingRoom('${m.id}')">💬 غرفة الرسايل</button>`:''}
+      ${!past?`<button class="btn btn-sm" style="background:var(--snow);width:auto" onclick="downloadICS('${m.id}')">📆 أضف للتقويم</button>`:''}
+      ${!past?`<span style="display:inline-flex;gap:4px;align-items:center;margin-inline-start:auto">
+        ${btn('بحضر','going',myStat==='going','background:var(--blue);color:#fff')}
+        ${btn('ربما','maybe',myStat==='maybe','background:var(--gold);color:#0a3')}
+        ${btn('ما بقدر','no',myStat==='no','background:#eecaca;color:#a33')}
+      </span>`:''}
+      ${canDel?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);width:auto" onclick="delMeeting('${m.id}')">🗑️</button>`:''}
+    </div>
+  </div>`;
+}
+async function addMeeting(){
+  const s=document.getElementById('mt-status');
+  const title=document.getElementById('mt-title').value.trim();
+  const when=document.getElementById('mt-when').value;
+  if(!title){ s.textContent='اكتب عنوان الاجتماع'; return; }
+  if(!when){ s.textContent='اختر التاريخ والوقت'; return; }
+  const url=document.getElementById('mt-url').value.trim();
+  const room=document.getElementById('mt-room').checked;
+  if(!url && !room){ s.textContent='أضف رابطاً أو فعّل غرفة الرسايل'; return; }
+  const osel=document.getElementById('mt-office');
+  const office_id=(state.role==='platform_admin')?(osel&&osel.value?osel.value:null):state.office_id;
+  if(state.role!=='platform_admin' && !office_id){ s.textContent='ما عندك مكتب بعد — تواصل مع الأدمن'; return; }
+  const dur=parseInt(document.getElementById('mt-dur').value,10)||60;
+  try{
+    s.textContent='… جارِ الإنشاء';
+    await Athar.createMeeting({ title, description:document.getElementById('mt-desc').value.trim()||null, office_id, starts_at:sdLocalToUTC(when), duration_min:dur, platform:document.getElementById('mt-plat').value, join_url:url||null, has_room:room });
+    go('meetings');
+  }catch(e){ s.textContent='تعذّر: '+(e.message||e); }
+}
+async function rsvp(id,status){ try{ await Athar.setRsvp(id,status); }catch(e){} go('meetings'); }
+async function delMeeting(id){ if(!confirm('حذف هذا الاجتماع؟ لا يمكن التراجع.')) return; try{ await Athar.deleteMeeting(id); go('meetings'); }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); } }
+function openMeetingRoom(id){ const m=(window._mtgs||[]).find(x=>x.id===id)||{}; window._mtg={id,title:m.title||''}; go('mroom'); }
+function downloadICS(id){
+  const m=(window._mtgs||[]).find(x=>x.id===id); if(!m) return;
+  const dt=s=>new Date(s).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const end=new Date(new Date(m.starts_at).getTime()+(m.duration_min||60)*60000).toISOString();
+  const esc2=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,' ');
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Athar//Meetings//AR','BEGIN:VEVENT','UID:'+m.id+'@atharsdn.com','DTSTAMP:'+dt(new Date().toISOString()),'DTSTART:'+dt(m.starts_at),'DTEND:'+dt(end),'SUMMARY:'+esc2(m.title),m.join_url?('URL:'+esc2(m.join_url)):'',m.description?('DESCRIPTION:'+esc2(m.description)):'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const blob=new Blob([body],{type:'text/calendar'}); const u=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=u; a.download='athar-meeting.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+function mroomRow(m){ return `<div class="card" style="padding:10px 12px"><div style="font-weight:700;font-size:.82rem;color:var(--blue)">${esc((m.author&&m.author.full_name)||'عضو')}</div><div>${esc(m.body)}</div><div style="color:var(--gray);font-size:.72rem;margin-top:2px">${when(m.created_at)}</div></div>`; }
+function appendMroomMsg(m){ const l=document.getElementById('mroom-list'); if(!l)return; const e=document.getElementById('mroom-empty'); if(e)e.remove(); l.insertAdjacentHTML('beforeend',mroomRow(m)); l.scrollTop=l.scrollHeight; }
+async function sendMroom(){ const inp=document.getElementById('mroom-in'); const v=(inp.value||'').trim(); if(!v)return; inp.value=''; try{ await Athar.sendMeetingMessage(window._mtg.id,v); }catch(e){ inp.value=v; alert('تعذّر الإرسال: '+(e.message||e)); } }
 
 function toggleMode(){
   signupMode=!signupMode;
@@ -302,7 +373,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',notif:'الإشعارات',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',notif:'الإشعارات',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -337,6 +408,62 @@ notif: async()=>{
           <div style="color:var(--gray);font-size:.78rem;margin-top:6px">${when(n.created_at)}</div>
         </div></div></div>`).join(''):'<div class="card" style="color:var(--gray)">لا إشعارات بعد — ستصلك هنا إشعارات المنشورات والردود وطلبات الانضمام.</div>'}
   </div>`;
+},
+meetings: async()=>{
+  const admin=canEdit();
+  const all=await Athar.meetings();
+  const rsvps=await Athar.allRsvps();
+  window._mtgs=all;
+  const now=Date.now();
+  const isPast=m=>(new Date(m.starts_at).getTime()+(m.duration_min||60)*60000)<now;
+  const upcoming=all.filter(m=>!isPast(m));
+  const past=all.filter(isPast).reverse();
+  const byMtg=id=>rsvps.filter(r=>r.meeting_id===id);
+  const myStatus=id=>{ const r=rsvps.find(x=>x.meeting_id===id&&x.user_id===state.id); return r?r.status:null; };
+  const offs=admin?await Athar.offices():[];
+  const createForm=admin?`
+    <details class="card" style="margin-bottom:18px">
+      <summary style="cursor:pointer;font-weight:800">➕ اجتماع جديد</summary>
+      <div style="margin-top:14px">
+        <input class="inp" id="mt-title" placeholder="عنوان الاجتماع *">
+        <textarea class="inp" id="mt-desc" placeholder="وصف / أجندة (اختياري)" rows="2"></textarea>
+        ${state.role==='platform_admin'?`<select class="inp" id="mt-office"><option value="">📣 كل المؤسسة</option>${offs.map(o=>`<option value="${o.id}">🏢 ${esc(o.name_ar)}</option>`).join('')}</select>`:`<div class="inp" style="color:var(--gray)">🏢 ${esc(state.team)} (مكتبك)</div>`}
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input class="inp" id="mt-when" type="datetime-local" style="flex:1;min-width:180px" title="بتوقيت السودان">
+          <input class="inp" id="mt-dur" type="number" min="15" step="15" value="60" style="width:130px" title="المدة بالدقائق">
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <select class="inp" id="mt-plat" style="width:160px"><option value="zoom">🎥 Zoom</option><option value="instagram">📸 إنستغرام</option><option value="whatsapp">💬 واتساب</option><option value="meet">🎦 Google Meet</option><option value="other">🔗 رابط آخر</option></select>
+          <input class="inp" id="mt-url" placeholder="رابط الانضمام (الصقه هنا)" style="flex:1;min-width:180px">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:var(--gray)"><input type="checkbox" id="mt-room" checked> غرفة رسايل في الموقع لهذا الاجتماع</label>
+        <button class="btn btn-sm btn-primary" style="width:auto" onclick="addMeeting()">إنشاء الاجتماع</button>
+        <span id="mt-status" style="margin-inline-start:10px;font-size:.85rem;color:var(--gray)"></span>
+        <div style="color:var(--gray);font-size:.78rem;margin-top:8px">⏰ الوقت بتوقيت السودان. كل المدعوّين بيجيهم إشعار + تذكير قبل الموعد.</div>
+      </div>
+    </details>`:'';
+  return `<div class="page"><h3 class="ptitle">الاجتماعات 📅</h3><p class="psub">${upcoming.length?upcoming.length+' اجتماع قادم':'لا اجتماعات قادمة'}</p>
+    ${createForm}
+    ${upcoming.length?upcoming.map(m=>mtgCard(m,byMtg(m.id),myStatus(m.id))).join(''):'<div class="card" style="color:var(--gray)">لا اجتماعات قادمة بعد.</div>'}
+    ${past.length?`<h4 style="margin:24px 0 12px;color:var(--gray)">اجتماعات سابقة</h4>${past.map(m=>mtgCard(m,byMtg(m.id),myStatus(m.id))).join('')}`:''}
+  </div>`;
+},
+mroom: async()=>{
+  const mtg=window._mtg||{}; const id=mtg.id;
+  if(!id) return '<div class="page"><div class="card" style="color:var(--gray)">افتح الاجتماع من صفحة الاجتماعات.</div></div>';
+  const msgs=await Athar.meetingMessages(id);
+  if(window._mroomSub){ try{ sb.removeChannel(window._mroomSub); }catch(e){} window._mroomSub=null; }
+  window._mroomSub=Athar.subscribeMeetingRoom(id, m=>appendMroomMsg(m));
+  return `<div class="page">
+    <button class="btn btn-sm" style="background:var(--snow);width:auto;margin-bottom:12px" onclick="go('meetings')">← الاجتماعات</button>
+    <h3 class="ptitle">💬 ${esc(mtg.title||'غرفة الاجتماع')}</h3>
+    <div id="mroom-list" style="display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:54vh;overflow:auto">
+      ${msgs.length?msgs.map(mroomRow).join(''):'<div style="color:var(--gray)" id="mroom-empty">لا رسائل بعد — ابدأ النقاش.</div>'}
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="mroom-in" class="inp" style="flex:1;margin:0" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMroom()">
+      <button class="btn btn-sm btn-primary" style="width:auto" onclick="sendMroom()">إرسال</button>
+    </div></div>`;
 },
 home: async()=>{
   const posts=await Athar.officePosts(state.office_id);

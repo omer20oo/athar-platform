@@ -189,6 +189,53 @@ window.Athar = {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + userId }, payload => cb(payload.new))
       .subscribe();
   },
+  // ----- الاجتماعات -----
+  async meetings() {
+    const { data } = await sb.from('meetings')
+      .select('*, offices(name_ar,name_en,slug,color), host:profiles!meetings_host_id_fkey(full_name)')
+      .order('starts_at', { ascending: true });
+    return data || [];
+  },
+  async createMeeting(p) {
+    const u = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('meetings').insert({ ...p, host_id: u.id }).select('id').single();
+    if (error) throw error;
+    return data;
+  },
+  async deleteMeeting(id) {
+    const { data, error } = await sb.from('meetings').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('غير مسموح بحذف هذا الاجتماع.');
+  },
+  async meetingRsvps(meetingId) {
+    const { data } = await sb.from('meeting_rsvps').select('user_id,status').eq('meeting_id', meetingId);
+    return data || [];
+  },
+  async allRsvps() {
+    const { data } = await sb.from('meeting_rsvps').select('meeting_id,user_id,status');
+    return data || [];
+  },
+  async setRsvp(meetingId, status) {
+    const u = (await sb.auth.getUser()).data.user;
+    if (!u) return;
+    const { error } = await sb.from('meeting_rsvps').upsert({ meeting_id: meetingId, user_id: u.id, status }, { onConflict: 'meeting_id,user_id' });
+    if (error) throw error;
+  },
+  async meetingMessages(meetingId) {
+    const { data } = await sb.from('meeting_messages')
+      .select('*, author:profiles(full_name)').eq('meeting_id', meetingId).order('created_at');
+    return data || [];
+  },
+  async sendMeetingMessage(meetingId, body) {
+    const u = (await sb.auth.getUser()).data.user;
+    const { error } = await sb.from('meeting_messages').insert({ meeting_id: meetingId, author_id: u.id, body });
+    if (error) throw error;
+  },
+  subscribeMeetingRoom(meetingId, cb) {
+    return sb.channel('mroom:' + meetingId)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'meeting_messages', filter: 'meeting_id=eq.' + meetingId }, payload => cb(payload.new))
+      .subscribe();
+  },
   // ----- السجل الأمني -----
   async log(action, detail, status = 'ok') {
     const u = (await sb.auth.getUser()).data.user;
