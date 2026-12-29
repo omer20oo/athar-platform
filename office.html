@@ -135,7 +135,7 @@ window.PAGE_I18N={
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
 const OIC={environment:'🌿',media:'📡',knowledge:'📚',rights:'⚖️',democracy:'🕊️',culture:'🎨',youth:'🌱',community:'🤝'};
-const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const tx=(o,ar,en)=>(window.LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
 const slug=new URLSearchParams(location.search).get('o')||'';
 let OFF=null, POSTS=[], DOCS=[], FOUND=true;

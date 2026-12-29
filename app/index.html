@@ -175,7 +175,7 @@ th{color:var(--gray);font-size:.82rem}
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
 function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h);return AV[Math.abs(h)%AV.length];}
-const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const when=d=>new Date(d).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'});
 let signupMode=false;
 

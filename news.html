@@ -97,7 +97,7 @@ window.PAGE_I18N={
 <script src="assets/supa.js?v=2"></script>
 <script src="assets/push.js?v=2"></script>
 <script>
-const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const tx=(o,ar,en)=>(window.LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
 let ALL=[], activeFilter='all', OFFS={};
 function render(){
