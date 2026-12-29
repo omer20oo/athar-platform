@@ -83,23 +83,25 @@ body{line-height:1.7}
 
 <main class="wrap">
   <div class="card" id="card">
-    <div class="msg" id="err"></div>
+    <form id="joinform" onsubmit="send();return false;">
+    <div class="msg" id="err" role="alert" aria-live="assertive"></div>
     <div class="field">
-      <label><span data-i18n="j_name_l">الاسم الكامل</span> <span class="req">*</span></label>
-      <input id="f-name" placeholder="اكتب اسمك الكامل" data-i18n-ph="j_name_ph" maxlength="200">
+      <label for="f-name"><span data-i18n="j_name_l">الاسم الكامل</span> <span class="req">*</span></label>
+      <input id="f-name" placeholder="اكتب اسمك الكامل" data-i18n-ph="j_name_ph" maxlength="200" required>
     </div>
     <div class="field">
-      <label><span data-i18n="j_office_l">المكتب المطلوب الانضمام إليه</span> <span class="req">*</span></label>
-      <select id="f-office"><option value="">…</option></select>
+      <label for="f-office"><span data-i18n="j_office_l">المكتب المطلوب الانضمام إليه</span> <span class="req">*</span></label>
+      <select id="f-office" required><option value="">…</option></select>
     </div>
     <div class="row">
-      <div class="field"><label data-i18n="j_email_l">البريد الإلكتروني</label><input id="f-email" type="email" placeholder="you@example.com"></div>
-      <div class="field"><label data-i18n="j_phone_l">رقم الهاتف</label><input id="f-phone" type="tel" placeholder="+249…"></div>
+      <div class="field"><label for="f-email" data-i18n="j_email_l">البريد الإلكتروني</label><input id="f-email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="f-phone" data-i18n="j_phone_l">رقم الهاتف</label><input id="f-phone" type="tel" placeholder="+249…"></div>
     </div>
-    <div class="field"><label data-i18n="j_city_l">المدينة</label><input id="f-city" placeholder="مثلاً: الخرطوم" data-i18n-ph="j_city_ph"></div>
-    <div class="field"><label data-i18n="j_skills_l">مهاراتك وخبراتك</label><input id="f-skills" placeholder="مثلاً: تصميم، بحث، تطوّع ميداني" data-i18n-ph="j_skills_ph"></div>
-    <div class="field"><label data-i18n="j_msg_l">لماذا تريد الانضمام؟</label><textarea id="f-message" rows="4" placeholder="اكتب نبذة قصيرة عن دافعك" data-i18n-ph="j_msg_ph" maxlength="4000"></textarea></div>
-    <button class="btn" id="submit" onclick="send()" data-i18n="j_submit">إرسال الطلب</button>
+    <div class="field"><label for="f-city" data-i18n="j_city_l">المدينة</label><input id="f-city" placeholder="مثلاً: الخرطوم" data-i18n-ph="j_city_ph"></div>
+    <div class="field"><label for="f-skills" data-i18n="j_skills_l">مهاراتك وخبراتك</label><input id="f-skills" placeholder="مثلاً: تصميم، بحث، تطوّع ميداني" data-i18n-ph="j_skills_ph"></div>
+    <div class="field"><label for="f-message" data-i18n="j_msg_l">لماذا تريد الانضمام؟</label><textarea id="f-message" rows="4" placeholder="اكتب نبذة قصيرة عن دافعك" data-i18n-ph="j_msg_ph" maxlength="4000"></textarea></div>
+    <button class="btn" id="submit" type="submit" data-i18n="j_submit">إرسال الطلب</button>
+    </form>
   </div>
   <div class="card ok" id="done" style="display:none">
     <div class="big">✅</div>
@@ -128,7 +130,7 @@ window.PAGE_I18N={
 };
 </script>
 <script src="assets/i18n.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supa.js?v=2"></script>
 <script src="assets/push.js?v=4"></script>

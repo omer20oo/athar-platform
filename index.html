@@ -123,7 +123,7 @@ html[dir=ltr] .ocard:hover .go svg{transform:translateX(5px)}
 .ntag{display:inline-block;padding:4px 13px;border-radius:999px;font-size:.78rem;font-weight:600;margin-bottom:11px}
 .ncard h4{font-size:1.1rem;margin-bottom:7px}
 .ncard p{color:var(--gray);font-size:.92rem}
-.ncard time{display:block;color:#90A1B0;font-size:.82rem;margin-top:12px}
+.ncard time{display:block;color:#5a6472;font-size:.82rem;margin-top:12px}
 
 /* دعوة الانضمام */
 .joincta{background:var(--navy);color:#fff;text-align:center;position:relative;overflow:hidden;isolation:isolate}
@@ -163,7 +163,7 @@ html[dir=ltr] .ocard:hover .go svg{transform:translateX(5px)}
 .cform{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px;position:relative;transition:background .25s,border-color .25s}
 .cform .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .cform input,.cform textarea{font-family:inherit;font-size:1rem;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:var(--snow);color:var(--ink);width:100%;transition:border-color .15s,background .25s,color .25s}
-.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--gold)}
+.cform input:focus,.cform textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--gold)}
 .cform textarea{resize:vertical;min-height:120px}
 .cform .hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;border:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);opacity:0;pointer-events:none}
 .cform .btn{align-self:flex-start}
@@ -247,7 +247,7 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
       <a class="btn btn-ghost" href="join.html" data-i18n="hero_cta2">انضم إلينا</a>
     </div>
     <div class="stats">
-      <div class="s"><div class="n" id="st-off">٨</div><div class="l" data-i18n="stat_off">مكاتب متخصّصة</div></div>
+      <div class="s"><div class="n" id="st-off">—</div><div class="l" data-i18n="stat_off">مكاتب متخصّصة</div></div>
       <div class="s"><div class="n" data-i18n="stat_sudan_v">السودان</div><div class="l" data-i18n="stat_sudan_l">محور اهتمامنا</div></div>
       <div class="s"><div class="n" data-i18n="stat_athar_v">أثر</div><div class="l" data-i18n="stat_athar_l">قيمة ومنهج</div></div>
     </div>
@@ -361,7 +361,7 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
   <div style="margin-top:12px"><button class="btn btn-primary" style="padding:9px 22px;font-size:.9rem" onclick="okCookie()" data-i18n="cookie_ok">موافق</button></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supa.js?v=10"></script>
 <script src="assets/push.js?v=4"></script>
@@ -455,7 +455,7 @@ function renderNews(){
   g.innerHTML=_posts.length?_posts.map(p=>{
     const o=p.offices||{},c=safeCol(o.color),d=new Date(p.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
     const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
-    const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="">`:monogram(nm);
+    const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="" loading="lazy" decoding="async">`:monogram(nm);
     return `<article class="ncard"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
       <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>${p.featured?'<span class="ntag" style="background:#f59e0b22;color:#b45309;margin-inline-start:6px">⭐</span>':''}
       <h4>${esc(title)}</h4><p>${esc(body.slice(0,100))}</p>
@@ -487,10 +487,11 @@ function applyTheme(t){
 function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; applyTheme(cur==='dark'?'light':'dark'); }
 
 (async function(){
-  try{ _offices=await Athar.offices(); renderOffices(); }
-  catch(e){ document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; }
-  try{ _posts=await Athar.publishedPosts(3); }catch(e){ _posts=[]; } renderNews();
-  try{ const l=await Athar.socialLinks(); const ig=l.find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=safeUrl(ig.url); }catch(e){}
+  const [offR,postR,socR]=await Promise.allSettled([Athar.offices(),Athar.publishedPosts(3),Athar.socialLinks()]);
+  if(offR.status==='fulfilled'){ _offices=offR.value; renderOffices(); }
+  else { document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; document.getElementById('st-off').textContent='—'; }
+  _posts=(postR.status==='fulfilled')?postR.value:[]; renderNews();
+  if(socR.status==='fulfilled'){ const ig=(socR.value||[]).find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=safeUrl(ig.url); }
 })();
 
 async function submitContactForm(e){
