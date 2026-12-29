@@ -276,12 +276,13 @@ chat: async()=>{
     <div class="composer"><input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div></div></div>`;
 },
 files: async()=>{
-  const files=await Athar.officeFiles();
+  let files=await Athar.officeFiles();
+  files=await Promise.all(files.map(async f=>({...f, url: await Athar.fileUrl(f.path).catch(()=>null)})));
   const up=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ رفع ملف (يتاح للتنزيل على الموقع)</h4>
     <input class="inp" id="fl-title" placeholder="اسم الملف (اختياري)"><input class="inp" id="fl-file" type="file">
     <button class="btn btn-primary btn-sm" onclick="uploadFile()">رفع</button><div id="fl-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">رفع وتنزيل مرفقات المكاتب</p>${up}
-    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800">📎 ${esc(f.title)}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><a class="btn btn-sm" style="background:var(--snow)" href="${Athar.fileUrl(f.path)}" target="_blank">تنزيل</a></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
+    <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800">📎 ${esc(f.title)}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div>${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${f.url}" target="_blank">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}</div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
 },
 joins: async()=>{
   const reqs=await Athar.joinRequests();

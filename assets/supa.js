@@ -95,7 +95,11 @@ window.Athar = {
     if (error) throw error;
     return path;
   },
-  fileUrl(path) { return sb.storage.from('files').getPublicUrl(path).data.publicUrl; },
+  async fileUrl(path) {
+    const { data, error } = await sb.storage.from('files').createSignedUrl(path, 3600);
+    if (error) throw error;
+    return data.signedUrl;   // رابط موقّع مؤقّت (ساعة) — لا وصول عام للملفات
+  },
   // ----- السوشيال -----
   async socialLinks() { const { data } = await sb.from('social_links').select('*').order('sort'); return data || []; },
   // ----- السجل الأمني -----
