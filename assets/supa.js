@@ -47,6 +47,10 @@ window.Athar = {
     const { data, error } = await sb.from('posts').insert(p).select().single();
     if (error) throw error; return data;
   },
+  async deletePost(id) {
+    const { error } = await sb.from('posts').delete().eq('id', id);
+    if (error) throw error;
+  },
   // ----- الفريق -----
   async teamOf(officeId) {
     const { data } = await sb.from('profiles').select('*').eq('office_id', officeId).eq('is_active', true);

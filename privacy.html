@@ -3,73 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <meta name="referrer" content="no-referrer">
 <title>سياسة الخصوصية — مؤسسة أثر</title>
 <meta name="description" content="سياسة الخصوصية في منصّة مؤسسة أثر: كيف نحمي بياناتك ونستخدم ملفات التعريف.">
 <link rel="canonical" href="https://atharsdn.com/privacy.html">
 <meta name="robots" content="noindex,follow">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="assets/theme.css?v=2">
-<meta name="theme-color" content="#161E3A">
+<link rel="stylesheet" href="assets/theme.css?v=3">
+<meta name="theme-color" content="#0E3A5C">
+<script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('athar_lang');if(l!=='ar'&&l!=='en')l=((navigator.language||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=(l==='ar')?'rtl':'ltr';}catch(e){}})();</script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sans-serif;line-height:1.9}
-.nav{background:var(--navy);color:#fff;padding:13px 5vw;display:flex;align-items:center;gap:10px}
-.nav img{height:26px}.nav a{color:#fff;text-decoration:none;font-weight:800}
+body{line-height:1.9}
+.nav{background:var(--navy);color:#fff;padding:12px 5vw;display:flex;align-items:center;justify-content:space-between}
+.nav .brand{display:flex;align-items:center;gap:10px}
+.nav .brand img{height:26px}.nav .brand b{color:#fff;font-weight:700;font-family:'Reem Kufi',sans-serif}
 .wrap{max-width:780px;margin:0 auto;padding:40px 5vw 70px}
 h1{font-size:2rem;margin-bottom:6px}
 .sub{color:var(--gray);margin-bottom:30px}
 h2{font-size:1.25rem;margin:28px 0 8px;color:var(--navy2)}
-p,li{color:#2c3650}
+p,li{color:var(--ink)}
 ul{padding-inline-start:22px;margin:8px 0}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-top:14px}
-.back{display:inline-block;margin-top:30px;color:var(--blue);text-decoration:none;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 26px;margin-top:14px}
+.back{display:inline-block;margin-top:30px;color:var(--blue);text-decoration:none;font-weight:700}
 </style>
 </head>
 <body>
-<nav class="nav"><a href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"></a><a href="index.html">مؤسسة أثر</a></nav>
+<nav class="nav">
+  <a class="brand" href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"><b data-i18n="nav_brand">مؤسسة أثر</b></a>
+  <div class="navtools">
+    <button class="tgl" id="langBtn" data-i18n-aria="lang_aria" aria-label="تغيير اللغة" onclick="toggleLang()">EN</button>
+    <button class="tgl" id="themeBtn" data-i18n-aria="theme_aria" aria-label="تغيير الثيم" onclick="toggleTheme()">🌙</button>
+  </div>
+</nav>
 <div class="wrap">
-  <h1>سياسة الخصوصية</h1>
-  <div class="sub">كيف نتعامل مع بياناتك في منصّة مؤسسة أثر.</div>
+  <h1 data-i18n="p_h1">سياسة الخصوصية</h1>
+  <div class="sub" data-i18n="p_sub">كيف نتعامل مع بياناتك في منصّة مؤسسة أثر.</div>
 
   <div class="card">
-    <h2>مبدؤنا</h2>
-    <p>نحن مؤسسة مدنية، ونأخذ خصوصية الزوّار والأعضاء على محمل الجد. لا نبيع بياناتك ولا نشاركها مع أطراف إعلانية، ولا نتتبّع نشاطك عبر المواقع.</p>
+    <h2 data-i18n="p_principle_h">مبدؤنا</h2>
+    <p data-i18n="p_principle_p">نحن مؤسسة مدنية، ونأخذ خصوصية الزوّار والأعضاء على محمل الجد. لا نبيع بياناتك ولا نشاركها مع أطراف إعلانية، ولا نتتبّع نشاطك عبر المواقع.</p>
 
-    <h2>ما نجمعه</h2>
+    <h2 data-i18n="p_collect_h">ما نجمعه</h2>
     <ul>
-      <li><b>زوّار الموقع:</b> لا نطلب أي بيانات شخصية لتصفّح الموقع وقراءة الأخبار.</li>
-      <li><b>طلب الانضمام:</b> البيانات التي تكتبها بنفسك (الاسم، وسيلة تواصل، مهارات) تُرسَل لمراجعتها من مسؤول المكتب المختص فقط.</li>
-      <li><b>أعضاء الفريق:</b> بيانات حسابك ونشاطك داخل لوحة العمل تُستخدم لتشغيل المنصّة فقط.</li>
+      <li><b data-i18n="p_c1_b">زوّار الموقع:</b> <span data-i18n="p_c1_t">لا نطلب أي بيانات شخصية لتصفّح الموقع وقراءة الأخبار.</span></li>
+      <li><b data-i18n="p_c2_b">طلب الانضمام:</b> <span data-i18n="p_c2_t">البيانات التي تكتبها بنفسك (الاسم، وسيلة تواصل، مهارات) تُرسَل لمراجعتها من مسؤول المكتب المختص فقط.</span></li>
+      <li><b data-i18n="p_c3_b">أعضاء الفريق:</b> <span data-i18n="p_c3_t">بيانات حسابك ونشاطك داخل لوحة العمل تُستخدم لتشغيل المنصّة فقط.</span></li>
     </ul>
 
-    <h2>ملفات تعريف الارتباط (الكوكيز)</h2>
-    <p>نستخدم كوكيز ضرورية فقط: لحفظ جلسة الدخول لأعضاء الفريق، ولتذكّر موافقتك على هذا الإشعار. لا نستخدم كوكيز إعلانية أو تتبّعية.</p>
+    <h2 data-i18n="p_cookies_h">ملفات تعريف الارتباط (الكوكيز)</h2>
+    <p data-i18n="p_cookies_p">نستخدم كوكيز ضرورية فقط: لحفظ جلسة الدخول لأعضاء الفريق، ولتذكّر موافقتك على هذا الإشعار. لا نستخدم كوكيز إعلانية أو تتبّعية.</p>
 
-    <h2>حماية البيانات</h2>
+    <h2 data-i18n="p_protect_h">حماية البيانات</h2>
     <ul>
-      <li>بيانات أي عضو لا يطّلع عليها إلا الأشخاص المصرّح لهم (العضو نفسه، ومسؤول مكتبه، وإدارة المؤسسة).</li>
-      <li>الاتصال بالمنصّة مشفّر، والصلاحيات مضبوطة على مستوى قاعدة البيانات لمنع أي وصول غير مصرّح به.</li>
-      <li>الملفات الداخلية خاصّة، ولا تُفتح إلا عبر روابط مؤقّتة لأعضاء المكتب.</li>
+      <li data-i18n="p_p1">بيانات أي عضو لا يطّلع عليها إلا الأشخاص المصرّح لهم (العضو نفسه، ومسؤول مكتبه، وإدارة المؤسسة).</li>
+      <li data-i18n="p_p2">الاتصال بالمنصّة مشفّر، والصلاحيات مضبوطة على مستوى قاعدة البيانات لمنع أي وصول غير مصرّح به.</li>
+      <li data-i18n="p_p3">الملفات الداخلية خاصّة، ولا تُفتح إلا عبر روابط مؤقّتة لأعضاء المكتب.</li>
     </ul>
 
-    <h2>حقوقك</h2>
-    <p>يمكنك طلب تعديل أو حذف بياناتك بالتواصل معنا عبر <a href="https://instagram.com/atharsdn">إنستغرام @atharsdn</a>.</p>
+    <h2 data-i18n="p_rights_h">حقوقك</h2>
+    <p><span data-i18n="p_rights_p">يمكنك طلب تعديل أو حذف بياناتك بالتواصل معنا عبر</span> <a href="https://instagram.com/atharsdn" data-i18n="p_ig">إنستغرام @atharsdn</a>.</p>
   </div>
 
   <div class="card">
-    <h2>إسناد الصور</h2>
-    <p>صور معالم السودان في الصفحة الرئيسية مستخدَمة بموجب تراخيص المشاع الإبداعي، عبر ويكيميديا كومنز:</p>
+    <h2 data-i18n="p_attr_h">إسناد الصور</h2>
+    <p data-i18n="p_attr_p">صور معالم السودان في الصفحة الرئيسية مستخدَمة بموجب تراخيص المشاع الإبداعي، عبر ويكيميديا كومنز:</p>
     <ul>
-      <li>أهرامات مروي — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0</li>
-      <li>برج الفاتح، الخرطوم — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0</li>
-      <li>نهر النيل — تصوير Dr. Ondřej Havelka — رخصة CC BY 4.0</li>
-      <li>غروب أتبرة — تصوير Abubakr Saeed — رخصة CC BY 4.0</li>
+      <li data-i18n="p_attr_1">أهرامات مروي — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0</li>
+      <li data-i18n="p_attr_2">برج الفاتح، الخرطوم — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0</li>
+      <li data-i18n="p_attr_3">نهر النيل — تصوير Dr. Ondřej Havelka — رخصة CC BY 4.0</li>
+      <li data-i18n="p_attr_4">غروب أتبرة — تصوير Abubakr Saeed — رخصة CC BY 4.0</li>
     </ul>
   </div>
 
-  <a class="back" href="index.html">← العودة إلى الرئيسية</a>
+  <a class="back" href="index.html" data-i18n="p_back">← العودة إلى الرئيسية</a>
 </div>
+
+<script>
+window.PAGE_I18N={
+ ar:{__title:"سياسة الخصوصية — مؤسسة أثر",nav_brand:"مؤسسة أثر",p_h1:"سياسة الخصوصية",p_sub:"كيف نتعامل مع بياناتك في منصّة مؤسسة أثر.",
+   p_principle_h:"مبدؤنا",p_principle_p:"نحن مؤسسة مدنية، ونأخذ خصوصية الزوّار والأعضاء على محمل الجد. لا نبيع بياناتك ولا نشاركها مع أطراف إعلانية، ولا نتتبّع نشاطك عبر المواقع.",
+   p_collect_h:"ما نجمعه",p_c1_b:"زوّار الموقع:",p_c1_t:"لا نطلب أي بيانات شخصية لتصفّح الموقع وقراءة الأخبار.",p_c2_b:"طلب الانضمام:",p_c2_t:"البيانات التي تكتبها بنفسك (الاسم، وسيلة تواصل، مهارات) تُرسَل لمراجعتها من مسؤول المكتب المختص فقط.",p_c3_b:"أعضاء الفريق:",p_c3_t:"بيانات حسابك ونشاطك داخل لوحة العمل تُستخدم لتشغيل المنصّة فقط.",
+   p_cookies_h:"ملفات تعريف الارتباط (الكوكيز)",p_cookies_p:"نستخدم كوكيز ضرورية فقط: لحفظ جلسة الدخول لأعضاء الفريق، ولتذكّر موافقتك على هذا الإشعار. لا نستخدم كوكيز إعلانية أو تتبّعية.",
+   p_protect_h:"حماية البيانات",p_p1:"بيانات أي عضو لا يطّلع عليها إلا الأشخاص المصرّح لهم (العضو نفسه، ومسؤول مكتبه، وإدارة المؤسسة).",p_p2:"الاتصال بالمنصّة مشفّر، والصلاحيات مضبوطة على مستوى قاعدة البيانات لمنع أي وصول غير مصرّح به.",p_p3:"الملفات الداخلية خاصّة، ولا تُفتح إلا عبر روابط مؤقّتة لأعضاء المكتب.",
+   p_rights_h:"حقوقك",p_rights_p:"يمكنك طلب تعديل أو حذف بياناتك بالتواصل معنا عبر",p_ig:"إنستغرام @atharsdn",
+   p_attr_h:"إسناد الصور",p_attr_p:"صور معالم السودان في الصفحة الرئيسية مستخدَمة بموجب تراخيص المشاع الإبداعي، عبر ويكيميديا كومنز:",p_attr_1:"أهرامات مروي — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0",p_attr_2:"برج الفاتح، الخرطوم — تصوير Hans Birger Nilsen — رخصة CC BY-SA 2.0",p_attr_3:"نهر النيل — تصوير Dr. Ondřej Havelka — رخصة CC BY 4.0",p_attr_4:"غروب أتبرة — تصوير Abubakr Saeed — رخصة CC BY 4.0",p_back:"← العودة إلى الرئيسية"},
+ en:{__title:"Privacy Policy — Athar Foundation",nav_brand:"Athar Foundation",p_h1:"Privacy Policy",p_sub:"How we handle your data on the Athar Foundation platform.",
+   p_principle_h:"Our principle",p_principle_p:"We are a civil foundation and take the privacy of visitors and members seriously. We don't sell your data or share it with advertisers, and we don't track your activity across sites.",
+   p_collect_h:"What we collect",p_c1_b:"Site visitors:",p_c1_t:"We ask for no personal data to browse the site and read the news.",p_c2_b:"Join request:",p_c2_t:"The data you enter yourself (name, contact, skills) is sent only to the relevant office lead for review.",p_c3_b:"Team members:",p_c3_t:"Your account and activity data inside the dashboard are used only to run the platform.",
+   p_cookies_h:"Cookies",p_cookies_p:"We use only essential cookies: to keep team members signed in, and to remember your consent to this notice. We use no advertising or tracking cookies.",
+   p_protect_h:"Data protection",p_p1:"A member's data is visible only to authorized people (the member, their office lead, and the foundation's administration).",p_p2:"Connections to the platform are encrypted, and permissions are enforced at the database level to prevent any unauthorized access.",p_p3:"Internal files are private and open only through temporary links for office members.",
+   p_rights_h:"Your rights",p_rights_p:"You can request to edit or delete your data by contacting us on",p_ig:"Instagram @atharsdn",
+   p_attr_h:"Image credits",p_attr_p:"Images of Sudan's landmarks on the homepage are used under Creative Commons licenses, via Wikimedia Commons:",p_attr_1:"Meroë pyramids — photo by Hans Birger Nilsen — CC BY-SA 2.0",p_attr_2:"Al-Fateh Tower, Khartoum — photo by Hans Birger Nilsen — CC BY-SA 2.0",p_attr_3:"The Nile — photo by Dr. Ondřej Havelka — CC BY 4.0",p_attr_4:"Atbara sunset — photo by Abubakr Saeed — CC BY 4.0",p_back:"Back to home →"}
+};
+</script>
+<script src="assets/i18n.js"></script>
 </body>
 </html>

@@ -19,98 +19,120 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://atharsdn.com/assets/img/og.jpg">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="assets/theme.css?v=2">
+<link rel="stylesheet" href="assets/theme.css?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#161E3A">
+<meta name="theme-color" content="#0E3A5C">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="icon" href="assets/img/icon-192.png">
+<script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('athar_lang');if(l!=='ar'&&l!=='en')l=((navigator.language||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=(l==='ar')?'rtl':'ltr';}catch(e){}})();</script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--snow);color:var(--navy);font-family:'Tajawal',system-ui,sans-serif;line-height:1.7}
-.nav{position:sticky;top:0;z-index:30;background:rgba(22,30,58,.97);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 5vw}
-.nav img{height:30px}
-.nav a{color:#C7D0E8;text-decoration:none;margin-inline-start:20px;font-weight:700;font-size:.95rem}
-.nav a:hover{color:#fff}
+body{line-height:1.7}
+.nav{position:sticky;top:0;z-index:30;background:rgba(14,58,92,.95);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 5vw}
+.nav .brand img{height:30px;display:block}
+.nav .right{display:flex;align-items:center;gap:14px}
+.navlinks a{color:#C7D0E8;margin-inline-start:18px;font-weight:600;font-size:.95rem}
+.navlinks a:hover{color:#fff}
 .hero{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:60px 5vw 70px;text-align:center}
-.hero .eyebrow{color:var(--coral);font-weight:800;letter-spacing:.05em;margin-bottom:10px}
-.hero h1{font-size:2.4rem;font-weight:800;margin-bottom:10px}
+.hero .eyebrow{color:var(--gold);font-weight:700;letter-spacing:.04em;margin-bottom:10px}
+.hero h1{font-size:2.4rem;margin-bottom:10px;color:#fff}
 .hero p{color:#C7D0E8;max-width:620px;margin:0 auto;font-size:1.05rem}
 .wrap{max-width:1080px;margin:0 auto;padding:36px 5vw 80px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.chip{border:1px solid var(--line);background:#fff;color:var(--gray);padding:8px 16px;border-radius:999px;font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:.15s}
+.chip{border:1px solid var(--line);background:#fff;color:var(--gray);padding:8px 16px;border-radius:999px;font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;transition:.15s}
 .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .art{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
-.art:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(22,30,58,.12)}
-.art .cover{height:150px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:800}
+.art:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.art .cover{height:150px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:700}
+.art .cover img{width:100%;height:100%;object-fit:cover}
 .art .body{padding:20px;display:flex;flex-direction:column;flex:1}
-.office-tag{display:inline-block;align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:800;margin-bottom:10px}
+.office-tag{display:inline-block;align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700;margin-bottom:10px}
 .art h3{font-size:1.15rem;margin-bottom:8px}
 .art p{color:var(--gray);font-size:.95rem;flex:1}
 .art .date{color:#9aa3b2;font-size:.82rem;margin-top:12px}
-.empty{grid-column:1/-1;text-align:center;color:var(--gray);padding:60px 0}
+.empty{grid-column:1/-1;text-align:center;color:var(--gray);padding:60px 0;background:transparent}
 .foot{background:var(--navy);color:#9aa3b2;text-align:center;padding:26px;font-size:.88rem}
-.foot a{color:var(--coral);text-decoration:none}
-@media(max-width:600px){.hero h1{font-size:1.8rem}.nav a{margin-inline-start:12px;font-size:.85rem}}
+.foot a{color:var(--gold)}
+@media(max-width:600px){.hero h1{font-size:1.8rem}.navlinks a{margin-inline-start:12px;font-size:.85rem}}
 </style>
 </head>
 <body>
 <nav class="nav">
-  <a href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"></a>
-  <div><a href="index.html">الرئيسية</a><a href="news.html" style="color:#fff">الأخبار</a><a href="app/">دخول الفريق</a></div>
+  <a class="brand" href="index.html"><img src="assets/img/logo-dark.png" alt="أثر"></a>
+  <div class="right">
+    <div class="navtools">
+      <button class="tgl" id="langBtn" data-i18n-aria="lang_aria" aria-label="تغيير اللغة" onclick="toggleLang()">EN</button>
+      <button class="tgl" id="themeBtn" data-i18n-aria="theme_aria" aria-label="تغيير الثيم" onclick="toggleTheme()">🌙</button>
+    </div>
+    <div class="navlinks">
+      <a href="index.html" data-i18n="nav_home">الرئيسية</a>
+      <a href="news.html" style="color:#fff" data-i18n="nav_news">الأخبار</a>
+      <a href="app/" data-i18n="nav_team">دخول الفريق</a>
+    </div>
+  </div>
 </nav>
 
 <header class="hero">
-  <div class="eyebrow">مركز الأخبار</div>
-  <h1>أخبار السودان</h1>
-  <p>تغطية ومستجدات من مكاتب مؤسسة أثر — يحدّثها فريق الإعلام مباشرة.</p>
+  <div class="eyebrow" data-i18n="news_eyebrow">مركز الأخبار</div>
+  <h1 data-i18n="news_h1">أخبار السودان</h1>
+  <p data-i18n="news_p">تغطية ومستجدات من مكاتب مؤسسة أثر — يحدّثها فريق الإعلام مباشرة.</p>
 </header>
 
 <main class="wrap">
-  <div class="filters" id="filters"><button class="chip active" data-f="all">الكل</button></div>
-  <div class="feed" id="feed"><div class="empty">… جارِ تحميل الأخبار</div></div>
+  <div class="filters" id="filters"><button class="chip active" data-f="all" data-i18n="filter_all">الكل</button></div>
+  <div class="feed" id="feed"><div class="empty" data-i18n="news_loading">… جارِ تحميل الأخبار</div></div>
 </main>
 
-<footer class="foot">مؤسسة أثر — مكتب الإعلام والاتصال · <a href="https://instagram.com/atharsdn" id="ig">@atharsdn</a></footer>
+<footer class="foot"><span data-i18n="foot">مؤسسة أثر — مكتب الإعلام والاتصال</span> · <a href="https://instagram.com/atharsdn" id="ig">@atharsdn</a></footer>
 
+<script>
+window.PAGE_I18N={
+ ar:{__title:"أخبار السودان — مؤسسة أثر",news_eyebrow:"مركز الأخبار",news_h1:"أخبار السودان",news_p:"تغطية ومستجدات من مكاتب مؤسسة أثر — يحدّثها فريق الإعلام مباشرة.",filter_all:"الكل",news_loading:"… جارِ تحميل الأخبار",news_empty:"لا توجد أخبار في هذا القسم بعد.",news_error:"تعذّر تحميل الأخبار الآن.",foot:"مؤسسة أثر — مكتب الإعلام والاتصال"},
+ en:{__title:"Sudan News — Athar Foundation",news_eyebrow:"News Center",news_h1:"Sudan News",news_p:"Coverage and updates from Athar's offices — kept current by the media office.",filter_all:"All",news_loading:"… Loading news",news_empty:"No news in this section yet.",news_error:"Couldn't load news right now.",foot:"Athar Foundation — Media & Communication Office"}
+};
+</script>
+<script src="assets/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/supa.js?v=2"></script>
 <script>
 const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
-let ALL=[], activeFilter='all';
+const tx=(o,ar,en)=>(window.LANG==='en'&&o&&o[en])?o[en]:(o?o[ar]:'');
+let ALL=[], activeFilter='all', OFFS={};
 function render(){
   const feed=document.getElementById('feed');
   const list=activeFilter==='all'?ALL:ALL.filter(p=>p.offices&&p.offices.slug===activeFilter);
-  if(!list.length){feed.innerHTML='<div class="empty">لا توجد أخبار في هذا القسم بعد.</div>';return;}
+  if(!list.length){feed.innerHTML='<div class="empty">'+esc(T('news_empty'))+'</div>';return;}
   feed.innerHTML=list.map(p=>{
-    const o=p.offices||{}; const c=o.color||'#2D6CDF';
-    const d=new Date(p.created_at).toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'});
-    const cover=p.cover_url?`<img src="${esc(p.cover_url)}" alt="" style="width:100%;height:100%;object-fit:cover">`:'📰';
+    const o=p.offices||{}; const c=o.color||'#1E8FD5';
+    const d=new Date(p.created_at).toLocaleDateString(window.LANG==='en'?'en-GB':'ar',{year:'numeric',month:'long',day:'numeric'});
+    const cover=p.cover_url?`<img src="${esc(p.cover_url)}" alt="">`:'📰';
+    const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
     return `<article class="art"><div class="cover" style="background:linear-gradient(135deg,${c},var(--navy))">${cover}</div>
-      <div class="body"><span class="office-tag" style="background:${c}22;color:${c}">${esc(o.name_ar||'أثر')}</span>
-      <h3>${esc(p.title)}</h3><p>${esc((p.body||'').slice(0,180))}${(p.body||'').length>180?'…':''}</p>
+      <div class="body"><span class="office-tag" style="background:${c}22;color:${c}">${esc(nm)}</span>
+      <h3>${esc(title)}</h3><p>${esc(body.slice(0,180))}${body.length>180?'…':''}</p>
       <div class="date">${d}</div></div></article>`;
   }).join('');
 }
+function buildFilters(){
+  const fil=document.getElementById('filters');
+  fil.innerHTML=`<button class="chip${activeFilter==='all'?' active':''}" data-f="all">${esc(T('filter_all'))}</button>`+
+    Object.values(OFFS).map(o=>`<button class="chip${activeFilter===o.slug?' active':''}" data-f="${esc(o.slug)}">${esc(tx(o,'name_ar','name_en'))}</button>`).join('');
+}
+window.onLangChange=function(){ buildFilters(); render(); };
 (async function(){
   try{
     ALL=await Athar.publishedPosts(60);
-    // أزرار التصنيف حسب المكاتب التي لها أخبار
-    const offs={};
-    ALL.forEach(p=>{if(p.offices)offs[p.offices.slug]=p.offices;});
-    const fil=document.getElementById('filters');
-    Object.values(offs).forEach(o=>{
-      const b=document.createElement('button');b.className='chip';b.dataset.f=o.slug;b.textContent=o.name_ar;
-      fil.appendChild(b);
-    });
-    fil.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+    OFFS={};
+    ALL.forEach(p=>{if(p.offices)OFFS[p.offices.slug]=p.offices;});
+    buildFilters();
+    document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
       document.querySelectorAll('#filters .chip').forEach(x=>x.classList.remove('active'));
       b.classList.add('active');activeFilter=b.dataset.f;render();});
     render();
     const links=await Athar.socialLinks(); const ig=links.find(l=>l.platform==='instagram');
     if(ig) document.getElementById('ig').href=ig.url;
-  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">تعذّر تحميل الأخبار الآن.</div>'; }
+  }catch(e){ document.getElementById('feed').innerHTML='<div class="empty">'+esc(T('news_error'))+'</div>'; }
 })();
 </script>
 </body>

@@ -6,9 +6,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <meta name="referrer" content="no-referrer">
 <title>منصّة أثر — لوحة الفرق</title>
-<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="../assets/theme.css?v=3">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#161E3A">
+<meta name="theme-color" content="#0E3A5C">
+<script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="icon" href="../assets/img/icon-192.png">
 <style>
@@ -93,6 +94,10 @@ th{color:var(--gray);font-size:.82rem}
 .meter i{display:block;height:100%;border-radius:999px}
 .demo-banner{background:var(--ok);color:#064E3B;text-align:center;padding:7px;font-size:.85rem;font-weight:800}
 .menu-toggle{display:none;background:none;border:0;font-size:1.4rem;cursor:pointer}
+.ttgl{background:var(--snow);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1rem;display:grid;place-items:center;line-height:1}
+.nbadge{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#0E3A5C;font-size:.72rem;font-weight:800;align-items:center;justify-content:center;margin-inline-start:auto}
+.nbadge.on{display:inline-flex}
+.navitem{position:relative}
 @media(max-width:820px){
   #app{grid-template-columns:1fr}
   aside{position:fixed;inset-inline-end:0;top:0;z-index:60;transform:translateX(110%);transition:transform .25s;width:min(80vw,260px);box-shadow:-10px 0 40px rgba(0,0,0,.3)}
@@ -137,8 +142,8 @@ th{color:var(--gray);font-size:.82rem}
     <div class="navitem" data-p="chat"><span class="i">⚡</span> المحادثات</div>
     <div class="navitem" data-p="files"><span class="i">📎</span> الملفات</div>
     <div class="nav-sep">الإدارة</div>
-    <div class="navitem" data-p="joins"><span class="i">📝</span> طلبات الانضمام</div>
-    <div class="navitem" data-p="inbox"><span class="i">✉️</span> رسائل التواصل</div>
+    <div class="navitem" data-p="joins"><span class="i">📝</span> طلبات الانضمام<span class="nbadge" id="nb-joins"></span></div>
+    <div class="navitem" data-p="inbox"><span class="i">✉️</span> رسائل التواصل<span class="nbadge" id="nb-inbox"></span></div>
     <div class="navitem" data-p="admin"><span class="i">🛠️</span> لوحة الأدمن</div>
     <div class="navitem" data-p="security"><span class="i">🛡️</span> الأمن السيبراني</div>
   </aside>
@@ -150,6 +155,7 @@ th{color:var(--gray);font-size:.82rem}
       </div>
       <div class="who">
         <span class="badge" id="teambadge">—</span>
+        <button class="ttgl" id="themeBtn" aria-label="تغيير الثيم" title="تغيير الثيم" onclick="toggleTheme()">🌙</button>
         <div class="avatar" id="avatar" title="خروج" onclick="logout()">ع</div>
       </div>
     </div>
@@ -160,7 +166,7 @@ th{color:var(--gray);font-size:.82rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=2"></script>
+<script src="../assets/supa.js?v=3"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
@@ -168,6 +174,18 @@ function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h
 const esc=s=>(s||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 const when=d=>new Date(d).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'});
 let signupMode=false;
+
+function applyTheme(t){t=(t==='dark')?'dark':'light';document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark')?'#0B1F30':'#0E3A5C';const tb=document.getElementById('themeBtn');if(tb)tb.textContent=(t==='dark')?'☀️':'🌙';try{localStorage.setItem('athar_theme',t);}catch(e){}}
+function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';applyTheme(cur==='dark'?'light':'dark');}
+applyTheme(document.documentElement.getAttribute('data-theme')||'light');
+function setBadge(id,n){const b=document.getElementById(id);if(!b)return;if(n>0){b.textContent=n>99?'99+':n;b.classList.add('on');}else{b.classList.remove('on');}}
+async function refreshBadges(){
+  try{
+    const canReview=(state.role==='platform_admin'||state.role==='office_admin');
+    if(canReview){ const jr=await Athar.joinRequests('pending'); setBadge('nb-joins',jr.length); }
+    if(state.role==='platform_admin'){ const cm=await Athar.contactMessages('new'); setBadge('nb-inbox',cm.length); }
+  }catch(e){}
+}
 
 function toggleMode(){
   signupMode=!signupMode;
@@ -221,6 +239,7 @@ async function enterApp(){
   document.querySelector('[data-p=inbox]').style.display=isAdmin?'flex':'none';
   document.querySelector('[data-p=joins]').style.display=canReview?'flex':'none';
   go('home');
+  refreshBadges();
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
 (async()=>{ if(await Athar.session()) enterApp(); })();
@@ -271,7 +290,7 @@ posts: async()=>{
     <div id="np-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">منشورات ${esc(state.team)}</h3><p class="psub">${canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط'}</p>
     ${form}
-    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span></h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
+    ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span></h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div>${canEdit()?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);margin-top:10px" onclick="delPost('${p.id}')">حذف 🗑️</button>`:''}</div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
 },
 forum: async()=>{
   const th=await Athar.threads();
@@ -358,6 +377,15 @@ admin: async()=>{
       <div class="card stat"><div class="ic">🟢</div><div class="n">${(profiles||[]).filter(p=>p.is_active).length}</div><div class="l">نشط</div></div>
       <div class="card stat"><div class="ic">⏳</div><div class="n">${pending.length}</div><div class="l">قيد المراجعة</div></div>
     </div>
+    <div class="card" style="margin-bottom:20px"><h4 style="margin-bottom:12px">📤 تصدير البيانات (CSV)</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" style="background:var(--snow)" onclick="exportData('members')">الأعضاء</button>
+        <button class="btn btn-sm" style="background:var(--snow)" onclick="exportData('joins')">طلبات الانضمام</button>
+        <button class="btn btn-sm" style="background:var(--snow)" onclick="exportData('messages')">رسائل التواصل</button>
+        <button class="btn btn-sm" style="background:var(--snow)" onclick="exportData('posts')">المنشورات</button>
+      </div>
+      <div style="color:var(--gray);font-size:.82rem;margin-top:8px">يُنزّل ملف CSV يُفتح في Excel مباشرة.</div>
+    </div>
     ${pendingCard}
     <div class="card"><h4 style="margin-bottom:12px">كل الأعضاء</h4><table>
       <tr><th>الاسم</th><th>المكتب</th><th>الصلاحية</th><th>الحالة</th></tr>
@@ -403,11 +431,11 @@ async function uploadFile(){
 }
 async function reviewJoinReq(id,status){
   if(!confirm(status==='accepted'?'قبول هذا الطلب؟':'رفض هذا الطلب؟')) return;
-  try{ await Athar.reviewJoin(id,status); await Athar.log('join','مراجعة طلب انضمام: '+status); go('joins'); }
+  try{ await Athar.reviewJoin(id,status); await Athar.log('join','مراجعة طلب انضمام: '+status); go('joins'); refreshBadges(); }
   catch(e){ alert('تعذّر: '+e.message); }
 }
 async function reviewMsg(id,status){
-  try{ await Athar.reviewContact(id,status); go('inbox'); }
+  try{ await Athar.reviewContact(id,status); go('inbox'); refreshBadges(); }
   catch(e){ alert('تعذّر التحديث: '+e.message); }
 }
 async function activateUser(id){
@@ -416,6 +444,34 @@ async function activateUser(id){
   if(error){ alert('تعذّر: '+error.message); return; }
   await Athar.log('activate','تفعيل حساب عضو');
   go('admin');
+}
+async function delPost(id){
+  if(!confirm('حذف هذا المنشور نهائياً؟ لا يمكن التراجع.')) return;
+  try{ await Athar.deletePost(id); await Athar.log('post','حذف منشور'); go('posts'); }
+  catch(e){ alert('تعذّر الحذف: '+e.message); }
+}
+function toCSV(rows){
+  if(!rows||!rows.length) return '';
+  const cols=Object.keys(rows[0]);
+  const cell=v=>{ if(v==null)return''; v=(typeof v==='object')?JSON.stringify(v):String(v); return '"'+v.replace(/"/g,'""')+'"'; };
+  return '﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>cell(r[c])).join(',')).join('\n');
+}
+function downloadCSV(name,text){
+  const blob=new Blob([text],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function exportData(kind){
+  try{
+    let rows=[], name='data';
+    if(kind==='members'){ const {data}=await sb.from('profiles').select('full_name,app_role,is_active,role_title,created_at, offices(name_ar)'); rows=(data||[]).map(p=>({name:p.full_name,role:p.app_role,active:p.is_active,title:p.role_title,office:p.offices?p.offices.name_ar:'',created:p.created_at})); name='members'; }
+    else if(kind==='joins'){ const d=await Athar.joinRequests(); rows=d.map(r=>({name:r.full_name,office:r.offices?r.offices.name_ar:'',email:r.email,phone:r.phone,city:r.city,skills:r.skills,message:r.message,status:r.status,created:r.created_at})); name='join_requests'; }
+    else if(kind==='messages'){ const d=await Athar.contactMessages(); rows=d.map(m=>({name:m.name,email:m.email,subject:m.subject,body:m.body,status:m.status,created:m.created_at})); name='contact_messages'; }
+    else if(kind==='posts'){ const {data}=await sb.from('posts').select('title,body,published,created_at, offices(name_ar)'); rows=(data||[]).map(p=>({title:p.title,body:p.body,published:p.published,office:p.offices?p.offices.name_ar:'',created:p.created_at})); name='posts'; }
+    if(!rows.length){ alert('لا توجد بيانات للتصدير.'); return; }
+    downloadCSV('athar_'+name+'_'+new Date().toISOString().slice(0,10)+'.csv', toCSV(rows));
+    await Athar.log('export','تصدير بيانات: '+name);
+  }catch(e){ alert('تعذّر التصدير: '+e.message); }
 }
 /* ----- chat ----- */
 let chatSub=null;
