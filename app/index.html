@@ -124,6 +124,7 @@ th{color:var(--gray);font-size:.82rem}
     <div class="navitem" data-p="chat"><span class="i">⚡</span> المحادثات</div>
     <div class="navitem" data-p="files"><span class="i">📎</span> الملفات</div>
     <div class="nav-sep">الإدارة</div>
+    <div class="navitem" data-p="joins"><span class="i">📝</span> طلبات الانضمام</div>
     <div class="navitem" data-p="admin"><span class="i">🛠️</span> لوحة الأدمن</div>
     <div class="navitem" data-p="security"><span class="i">🛡️</span> الأمن السيبراني</div>
   </aside>
@@ -200,14 +201,16 @@ async function enterApp(){
   document.getElementById('avatar').textContent=(state.name||'ض')[0];
   document.getElementById('avatar').style.background=avColor(state.name);
   const isAdmin=(state.role==='platform_admin');
+  const canReview=(state.role==='platform_admin'||state.role==='office_admin');
   document.querySelector('[data-p=admin]').style.display=isAdmin?'flex':'none';
   document.querySelector('[data-p=security]').style.display=isAdmin?'flex':'none';
+  document.querySelector('[data-p=joins]').style.display=canReview?'flex':'none';
   go('home');
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
 (async()=>{ if(await Athar.session()) enterApp(); })();
 
-const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',chat:'المحادثات',files:'الملفات',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.p===p));
@@ -246,8 +249,11 @@ posts: async()=>{
   const form=canEdit()?`<div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ منشور جديد (يظهر على الموقع عند النشر)</h4>
     <input class="inp" id="np-title" placeholder="العنوان">
     <textarea class="inp" id="np-body" rows="3" placeholder="النص"></textarea>
+    <label style="display:block;color:var(--gray);font-size:.85rem;margin-bottom:4px">صورة الخبر (اختياري)</label>
+    <input class="inp" id="np-cover" type="file" accept="image/*">
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="np-pub" checked> نشر على الموقع مباشرة</label>
-    <button class="btn btn-primary btn-sm" onclick="addPost()">نشر</button></div>`:'';
+    <button class="btn btn-primary btn-sm" onclick="addPost()">نشر</button>
+    <div id="np-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">منشورات ${esc(state.team)}</h3><p class="psub">${canEdit()?'أنت أدمن — ما تنشره يظهر على الموقع العام':'عرض فقط'}</p>
     ${form}
     ${posts.map(p=>`<div class="post"><h4>${esc(p.title)} <span class="tag ${p.published?'t-green':'t-gray'}">${p.published?'منشور':'مسودة'}</span></h4><div style="color:var(--gray)">${esc(p.body||'')}</div><div class="meta">${when(p.created_at)}</div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا منشورات بعد.</div>'}</div>`;
@@ -276,6 +282,28 @@ files: async()=>{
     <button class="btn btn-primary btn-sm" onclick="uploadFile()">رفع</button><div id="fl-status" style="color:var(--gray);font-size:.85rem;margin-top:8px"></div></div>`:'';
   return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">رفع وتنزيل مرفقات المكاتب</p>${up}
     <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:800">📎 ${esc(f.title)}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><a class="btn btn-sm" style="background:var(--snow)" href="${Athar.fileUrl(f.path)}" target="_blank">تنزيل</a></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
+},
+joins: async()=>{
+  const reqs=await Athar.joinRequests();
+  const pend=reqs.filter(r=>r.status==='pending');
+  const badge=s=>s==='accepted'?'<span class="tag t-green">مقبول</span>':s==='rejected'?'<span class="tag t-red">مرفوض</span>':'<span class="tag t-amber">قيد المراجعة</span>';
+  const card=r=>`<div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:800;font-size:1.1rem">${esc(r.full_name)}</div>${badge(r.status)}</div>
+    <div style="color:var(--gray);font-size:.9rem;margin-bottom:10px">
+      ${r.offices?`<span class="tag t-blue">${esc(r.offices.name_ar)}</span> · `:''}${r.city?esc(r.city)+' · ':''}${when(r.created_at)}</div>
+    <div style="display:grid;gap:4px;font-size:.92rem;margin-bottom:12px">
+      ${r.email?`<div>📧 ${esc(r.email)}</div>`:''}${r.phone?`<div>📱 ${esc(r.phone)}</div>`:''}
+      ${r.skills?`<div>🧩 ${esc(r.skills)}</div>`:''}${r.message?`<div style="color:var(--gray)">💬 ${esc(r.message)}</div>`:''}</div>
+    ${r.status==='pending'?`<div style="display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="reviewJoinReq('${r.id}','accepted')">قبول ✓</button>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="reviewJoinReq('${r.id}','rejected')">رفض ✕</button>
+    </div>`:''}</div>`;
+  return `<div class="page"><h3 class="ptitle">طلبات الانضمام</h3><p class="psub">${state.role==='platform_admin'?'كل الطلبات':'طلبات مكتبك'} · ${pend.length} قيد المراجعة</p>
+    ${reqs.length?'':'<div class="card" style="color:var(--gray)">لا توجد طلبات بعد. شارك رابط «انضم إلينا» على السوشيال.</div>'}
+    ${pend.length?`<h4 style="margin:6px 0 12px">⏳ بانتظار المراجعة</h4>${pend.map(card).join('')}`:''}
+    ${reqs.filter(r=>r.status!=='pending').length?`<h4 style="margin:22px 0 12px">تمت المراجعة</h4>${reqs.filter(r=>r.status!=='pending').map(card).join('')}`:''}
+  </div>`;
 },
 admin: async()=>{
   const offices=await Athar.offices();
@@ -316,8 +344,13 @@ security: async()=>{
 /* ----- actions ----- */
 async function addPost(){
   const title=document.getElementById('np-title').value.trim(); if(!title)return;
-  await Athar.createPost({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('np-body').value.trim(),published:document.getElementById('np-pub').checked});
-  await Athar.log('post','نشر منشور: '+title); go('posts');
+  const s=document.getElementById('np-status'); const f=document.getElementById('np-cover').files[0];
+  try{
+    let cover_url=null;
+    if(f){ s.textContent='… جارِ رفع الصورة'; cover_url=await Athar.uploadImage(f,'covers'); }
+    await Athar.createPost({office_id:state.office_id,author_id:state.id,title,body:document.getElementById('np-body').value.trim(),cover_url,published:document.getElementById('np-pub').checked});
+    await Athar.log('post','نشر منشور: '+title); go('posts');
+  }catch(e){ s.textContent='تعذّر: '+e.message; }
 }
 async function addThread(){
   const title=document.getElementById('nt-title').value.trim(); if(!title)return;
@@ -329,6 +362,11 @@ async function uploadFile(){
   const s=document.getElementById('fl-status'); s.textContent='… جارِ الرفع';
   try{ await Athar.uploadFile(f,state.office_id,state.id,document.getElementById('fl-title').value.trim()); await Athar.log('file','رفع ملف: '+f.name); go('files'); }
   catch(e){ s.textContent='تعذّر الرفع: '+e.message; }
+}
+async function reviewJoinReq(id,status){
+  if(!confirm(status==='accepted'?'قبول هذا الطلب؟':'رفض هذا الطلب؟')) return;
+  try{ await Athar.reviewJoin(id,status); await Athar.log('join','مراجعة طلب انضمام: '+status); go('joins'); }
+  catch(e){ alert('تعذّر: '+e.message); }
 }
 async function activateUser(id){
   if(!confirm('الموافقة على هذا الحساب؟')) return;

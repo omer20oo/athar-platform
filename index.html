@@ -133,8 +133,9 @@ footer small{color:#9FB0D6;font-weight:700}
       <a href="#about">عن المكتب</a>
       <a href="#work">محاور العمل</a>
       <a href="news.html">أخبار السودان</a>
+      <a href="#offices">المكاتب</a>
+      <a href="join.html">انضم إلينا</a>
       <a href="#report">التقرير البيئي</a>
-      <a href="#foundation">مؤسسة أثر</a>
     </div>
     <a class="nav-cta" href="#contact">تواصل معنا</a>
   </nav>
@@ -238,6 +239,23 @@ footer small{color:#9FB0D6;font-weight:700}
   </div>
 </section>
 
+<section id="offices">
+  <div class="wrap">
+    <div class="eyebrow">فرق العمل</div>
+    <h2 class="sec-title">مكاتب المؤسسة</h2>
+    <p class="lead">فرق متخصّصة تعمل معاً من أجل أثرٍ مستدام.</p>
+    <div class="cards" id="offices-grid" style="margin-top:40px"><div class="card" style="grid-column:1/-1;color:var(--gray)">… جارِ التحميل</div></div>
+  </div>
+</section>
+
+<section id="joincta" style="background:linear-gradient(135deg,var(--coral),#E85A2A);color:#fff;text-align:center;padding:66px 5vw">
+  <div class="wrap">
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:12px">كن جزءاً من الأثر</h2>
+    <p style="max-width:560px;margin:0 auto 26px;font-size:1.1rem;opacity:.95">تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.</p>
+    <a href="join.html" style="display:inline-block;background:#fff;color:var(--coral);padding:15px 34px;border-radius:999px;font-weight:800;text-decoration:none;font-size:1.1rem">✦ انضم إلينا الآن</a>
+  </div>
+</section>
+
 <section id="foundation" class="found">
   <div class="wrap">
     <div>
@@ -299,6 +317,17 @@ footer small{color:#9FB0D6;font-weight:700}
         <div style="color:#9aa3b2;font-size:.8rem;margin-top:8px">${d}</div></div>`;
       }).join('');
     }
+    // المكاتب
+    try{
+      const offices = await Athar.offices();
+      const og = document.getElementById('offices-grid');
+      if(og) og.innerHTML = offices.map(o=>{
+        const c=o.color||'#2D6CDF';
+        return `<div class="card"><div class="ic" style="background:${c}1f;color:${c}">●</div>
+        <h3 style="font-size:1.08rem">${o.name_ar}</h3>
+        <p style="color:var(--gray);font-size:.92rem">${o.tagline||''}</p></div>`;
+      }).join('');
+    }catch(_){}
     // السوشيال
     const links = await Athar.socialLinks();
     const ig = links.find(l=>l.platform==='instagram');

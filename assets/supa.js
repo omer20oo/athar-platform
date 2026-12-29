@@ -108,5 +108,29 @@ window.Athar = {
     const { data } = await sb.from('audit_log').select('*, profiles(full_name)')
       .order('created_at', { ascending: false }).limit(limit);
     return data || [];
+  },
+  // ----- طلبات الانضمام -----
+  async submitJoin(payload) {
+    const { error } = await sb.from('join_requests').insert(payload);
+    if (error) throw error;
+  },
+  async joinRequests(status) {
+    let q = sb.from('join_requests').select('*, offices(name_ar,color)').order('created_at', { ascending: false });
+    if (status) q = q.eq('status', status);
+    const { data } = await q;
+    return data || [];
+  },
+  async reviewJoin(id, status) {
+    const u = (await sb.auth.getUser()).data.user;
+    const { error } = await sb.from('join_requests')
+      .update({ status, reviewed_by: u ? u.id : null, reviewed_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+  },
+  // ----- رفع صورة (غلاف منشور / ملف شخصي) -----
+  async uploadImage(file, bucket = 'covers') {
+    const path = `${Date.now()}_${Math.random().toString(36).slice(2,8)}_${file.name}`;
+    const up = await sb.storage.from(bucket).upload(path, file);
+    if (up.error) throw up.error;
+    return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
   }
 };
