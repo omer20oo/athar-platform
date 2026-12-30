@@ -600,7 +600,7 @@ notif: async()=>{
   const list=await Athar.notifications(50);
   window._notifLinks=Object.fromEntries(list.map(n=>[n.id,n.link||'']));
   const unread=list.filter(n=>!n.is_read).length;
-  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',task:'📋',system:'🔔'}[t]||'🔔');
+  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',task:'📋',support:'🎫',system:'🔔'}[t]||'🔔');
   refreshNotifBadge();
   return `<div class="page"><h3 class="ptitle">الإشعارات 🔔</h3><p class="psub">${unread?unread+' غير مقروء':'كل شي مقروء'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">
