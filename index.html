@@ -187,8 +187,10 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
 
 @media(max-width:860px){
   .nav .links{display:none}
-  .menu-btn{display:block}
-  .nav .links.open{display:flex;position:absolute;top:58px;inset-inline-end:14px;flex-direction:column;background:var(--navy2);padding:12px;border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.4);gap:4px}
+  .menu-btn{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0;border-radius:11px}
+  .tgl{min-width:44px;height:44px}
+  .nav .links.open{display:flex;position:absolute;top:58px;inset-inline-end:14px;flex-direction:column;background:var(--navy2);padding:12px;border-radius:16px;box-shadow:0 20px 44px rgba(0,0,0,.4);gap:6px}
+  .nav .links.open a{display:block;min-height:44px;line-height:28px;padding:8px 16px}
   .hero{padding:68px 0 76px}
   .hero h1{font-size:2.3rem}
   .hero p{font-size:1.08rem}
@@ -200,6 +202,11 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
   .stats{gap:30px}
   .stats .s .n{font-size:1.9rem}
   .sec-title{font-size:1.8rem}
+  .joincta h2{font-size:1.8rem}
+  section{padding:52px 0}
+  .sec-head{margin-bottom:30px}
+  .ntag{font-size:.82rem}
+  .ncard time{font-size:.86rem}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-bg .slide{animation:none;opacity:0}

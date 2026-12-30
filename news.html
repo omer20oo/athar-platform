@@ -57,7 +57,14 @@ body{line-height:1.7;overflow-x:hidden}
 .art details summary::-webkit-details-marker{display:none}
 .foot{background:var(--navy);color:#9aa3b2;text-align:center;padding:26px;font-size:.88rem}
 .foot a{color:var(--gold)}
-@media(max-width:600px){.hero h1{font-size:1.8rem}.navlinks a{margin-inline-start:12px;font-size:.85rem}}
+@media(max-width:600px){
+  .hero h1{font-size:1.8rem}
+  .navlinks a{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:12px;font-size:.88rem}
+  .chip{padding:11px 16px;min-height:44px;display:inline-flex;align-items:center}
+  .office-tag{font-size:.82rem}
+  .art .date a{display:inline-block;padding:6px 4px}
+  .art details summary{display:inline-block;padding:8px 0}
+}
 </style>
 </head>
 <body>

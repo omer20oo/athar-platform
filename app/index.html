@@ -82,19 +82,21 @@ aside{background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;
 .msg.me .b{background:var(--blue);color:#fff}
 .msg.me .nm{color:var(--coral);text-align:left}
 .composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
-.composer input{flex:1;padding:12px 16px;border:1px solid var(--line);border-radius:999px;font-family:inherit;font-weight:700}
+.composer input{flex:1;padding:12px 16px;border:1px solid var(--line);border-radius:999px;font-family:inherit;font-weight:700;font-size:16px}
 .composer button{border:0;background:var(--blue);color:#fff;width:46px;border-radius:50%;cursor:pointer;font-size:1.1rem}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--gray);font-size:.82rem}
-.inp{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-weight:700;margin-bottom:10px}
+.inp{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-weight:700;font-size:16px;margin-bottom:10px}
 .pflbl{display:block;font-size:.82rem;font-weight:800;color:var(--gray);margin:2px 0 5px}
 .log-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .meter{height:12px;background:var(--snow);border-radius:999px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:999px}
 .demo-banner{background:var(--ok);color:#064E3B;text-align:center;padding:7px;font-size:.85rem;font-weight:800}
-.menu-toggle{display:none;background:none;border:0;font-size:1.4rem;cursor:pointer}
+.menu-toggle{display:none;background:none;border:0;font-size:1.5rem;cursor:pointer;width:44px;height:44px;align-items:center;justify-content:center;margin-inline-start:-8px;border-radius:10px}
+.topbar>div:first-child{min-width:0}
+.topbar h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ttgl{background:var(--snow);border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:1rem;display:grid;place-items:center;line-height:1}
 .nbadge{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gold);color:#0E3A5C;font-size:.72rem;font-weight:800;align-items:center;justify-content:center;margin-inline-start:auto}
 .nbadge.on{display:inline-flex}
@@ -108,16 +110,22 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
   aside.open{transform:translateX(0)}
   body:has(#side.open) #navback{display:block}
   .g2,.g3,.g4{grid-template-columns:1fr 1fr}
-  .chat-wrap{grid-template-columns:1fr;height:72vh}.chan{display:none}
-  .menu-toggle{display:inline-flex !important}
+  .chat-wrap{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:72vh}
+  .chan{display:flex;gap:8px;overflow-x:auto;border-left:0;border-bottom:1px solid var(--line);padding:10px}
+  .chan .c{flex:none;white-space:nowrap}
+  .menu-toggle{display:flex !important}
   .topbar{padding:12px 16px}.content{padding:16px}
   .card{overflow-x:auto}          /* الجداول تمرّر أفقياً داخل بطاقتها بدل كسر الصفحة */
   table{min-width:460px}
   .topbar h2{font-size:1.05rem}
 }
 @media(max-width:480px){
-  .g3,.g4{grid-template-columns:1fr}
+  .g2,.g3,.g4{grid-template-columns:1fr}
   .msg{max-width:86%}
+  .who{gap:8px}
+  #teambadge{display:none}        /* اسم المكتب مكرّر في الرئيسية — نوفّر مساحة الشريط */
+  .who .push-bell{display:none}    /* أعلى تخصيصاً من ستايل push.js المحقون */
+  .ttgl,.avatar{width:42px;height:42px}
 }
 </style>
 </head>

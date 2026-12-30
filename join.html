@@ -55,7 +55,7 @@ body{line-height:1.7}
 .msg{padding:12px;border-radius:12px;margin-bottom:16px;font-weight:600;display:none}
 .msg.err{background:rgba(239,68,68,.12);color:var(--danger);display:block}
 .foot{background:var(--navy);color:#9aa3b2;text-align:center;padding:26px;font-size:.88rem}
-@media(max-width:560px){.row{grid-template-columns:1fr}.hero h1{font-size:1.8rem}.navlinks a{margin-inline-start:12px;font-size:.85rem}}
+@media(max-width:560px){.row{grid-template-columns:1fr}.hero h1{font-size:1.8rem}.navlinks a{display:inline-flex;align-items:center;min-height:44px;margin-inline-start:12px;font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -107,7 +107,7 @@ body{line-height:1.7}
     <div class="big">✅</div>
     <h2 data-i18n="j_done_h">تم إرسال طلبك بنجاح</h2>
     <p data-i18n="j_done_p">شكراً لك! سيراجع مسؤول المكتب طلبك ويتواصل معك قريباً.</p>
-    <p style="margin-top:18px"><a class="btn" style="max-width:220px;margin:0 auto" href="index.html" data-i18n="j_back">العودة للرئيسية</a></p>
+    <p style="margin-top:18px;display:flex;justify-content:center"><a class="btn" style="max-width:220px" href="index.html" data-i18n="j_back">العودة للرئيسية</a></p>
   </div>
 </main>
 
