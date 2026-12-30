@@ -1144,37 +1144,68 @@ async function sendMsg(){
     if(ml){ ml.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="nm">${esc(state.name)}</div><div class="b">${esc(v)}</div></div>`); ml.scrollTop=ml.scrollHeight; }
   }catch(e){ i.value=v; alert('تعذّر الإرسال: '+e.message); }
 }
-/* ----- رسائل صوتية ----- */
-let mediaRec=null, recChunks=[], recStart=0, recTimer=null, recStream=null, recCancel=false, recMime='';
-function pickRecMime(){ const c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg']; for(const m of c){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)) return m; }catch(_){} } return ''; }
+/* ----- رسائل صوتية (تسجيل WAV عبر Web Audio — يعمل ويُشغَّل على كل الأجهزة: آيفون/أندرويد/كمبيوتر) ----- */
+let recStart=0, recTimer=null, recStream=null, recCancel=false, recording=false;
+let audioCtx=null, srcNode=null, procNode=null, recBufs=[], recInRate=48000;
+const OUT_RATE=16000;                                       // كافٍ للصوت، يصغّر الحجم
 function showRecBar(on){ const r=document.getElementById('recbar'), i=document.getElementById('msgin'), mic=document.getElementById('micbtn'); if(!r)return; r.style.display=on?'flex':'none'; if(i)i.style.display=on?'none':''; if(mic){ mic.style.display=on?'none':''; mic.classList.toggle('rec',on); } }
 function recCleanup(){ if(recTimer){clearInterval(recTimer);recTimer=null;} if(recStream){ recStream.getTracks().forEach(t=>{try{t.stop();}catch(_){}}); recStream=null; } }
 function updateRecTime(){ const s=Math.floor((Date.now()-recStart)/1000); const el=document.getElementById('rec-time'); if(el)el.textContent=fmtDur(s); if(s>=120) stopAndSend(); }
+function teardownAudio(){
+  recording=false;
+  try{ if(procNode){ procNode.disconnect(); procNode.onaudioprocess=null; } }catch(_){}
+  try{ if(srcNode) srcNode.disconnect(); }catch(_){}
+  try{ if(audioCtx && audioCtx.state!=='closed') audioCtx.close(); }catch(_){}
+  procNode=srcNode=audioCtx=null;
+}
 async function toggleRec(){
-  if(mediaRec&&mediaRec.state==='recording'){ stopAndSend(); return; }
+  if(recording){ stopAndSend(); return; }
   if(!window._cur){ alert('اختر قناة أولاً.'); return; }
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ alert('جهازك أو متصفحك لا يدعم التسجيل الصوتي.'); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ alert('جهازك أو متصفحك لا يدعم التسجيل الصوتي.'); return; }
   try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
   catch(e){ alert('تعذّر الوصول للميكروفون — اسمح بالإذن من إعدادات المتصفح وحاول مجدداً.'); return; }
-  recChunks=[]; recCancel=false; recMime=pickRecMime();
-  try{ mediaRec=recMime?new MediaRecorder(recStream,{mimeType:recMime}):new MediaRecorder(recStream); }
-  catch(e){ try{ mediaRec=new MediaRecorder(recStream); recMime=''; }catch(e2){ recCleanup(); alert('تعذّر بدء التسجيل.'); return; } }
-  mediaRec.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
-  mediaRec.onstop=onRecStop;
-  mediaRec.start(); recStart=Date.now(); showRecBar(true);
-  recTimer=setInterval(updateRecTime,250);
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    audioCtx=new AC();
+    if(audioCtx.state==='suspended'){ try{ await audioCtx.resume(); }catch(_){} }
+    recInRate=audioCtx.sampleRate||48000;
+    srcNode=audioCtx.createMediaStreamSource(recStream);
+    procNode=audioCtx.createScriptProcessor(4096,1,1);
+    recBufs=[]; recCancel=false; recording=true;
+    procNode.onaudioprocess=e=>{ if(!recording)return; const d=e.inputBuffer.getChannelData(0); recBufs.push(new Float32Array(d)); };
+    srcNode.connect(procNode); procNode.connect(audioCtx.destination);  // الخرج صامت (لا نكتب فيه) — لا صدى
+    recStart=Date.now(); showRecBar(true); recTimer=setInterval(updateRecTime,250);
+  }catch(e){ teardownAudio(); recCleanup(); showRecBar(false); alert('تعذّر بدء التسجيل: '+(e.message||e)); }
 }
-function cancelRec(){ recCancel=true; if(mediaRec&&mediaRec.state!=='inactive') mediaRec.stop(); else { recCleanup(); showRecBar(false);} }
-function stopAndSend(){ recCancel=false; if(mediaRec&&mediaRec.state!=='inactive') mediaRec.stop(); }
-async function onRecStop(){
+function cancelRec(){ recCancel=true; teardownAudio(); recCleanup(); showRecBar(false); recBufs=[]; }
+async function stopAndSend(){
+  if(!recording) return;
   const dur=Math.round((Date.now()-recStart)/1000);
-  recCleanup(); showRecBar(false);
-  const chunks=recChunks; recChunks=[];
-  if(recCancel||!chunks.length) return;
-  const type=(mediaRec&&mediaRec.mimeType)||recMime||'audio/webm';
-  const blob=new Blob(chunks,{type});
-  if(blob.size<800) return;                                 // تسجيل قصير جداً
-  await sendVoice(blob,dur);
+  const inRate=recInRate, bufs=recBufs;
+  teardownAudio(); recCleanup(); showRecBar(false); recBufs=[];
+  if(recCancel) return;
+  const wav=encodeWav(bufs, inRate, OUT_RATE);
+  if(!wav || wav.size<1200) return;                         // تسجيل قصير جداً
+  await sendVoice(wav, dur);
+}
+function downsampleF32(data, inRate, outRate){
+  if(!outRate || outRate>=inRate) return data;
+  const ratio=inRate/outRate, outLen=Math.floor(data.length/ratio), out=new Float32Array(outLen);
+  for(let i=0;i<outLen;i++){ const a=Math.floor(i*ratio), b=Math.min(data.length,Math.floor((i+1)*ratio)); let sum=0,c=0; for(let j=a;j<b;j++){sum+=data[j];c++;} out[i]=c?sum/c:0; }
+  return out;
+}
+function encodeWav(bufs, inRate, outRate){
+  let len=0; bufs.forEach(b=>len+=b.length); if(!len) return null;
+  const flat=new Float32Array(len); let off=0; bufs.forEach(b=>{flat.set(b,off);off+=b.length;});
+  const data=downsampleF32(flat, inRate, outRate), rate=(outRate&&outRate<inRate)?outRate:inRate, n=data.length;
+  const buf=new ArrayBuffer(44+n*2), dv=new DataView(buf);
+  function wr(o,s){for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));}
+  wr(0,'RIFF');dv.setUint32(4,36+n*2,true);wr(8,'WAVE');wr(12,'fmt ');
+  dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);
+  wr(36,'data');dv.setUint32(40,n*2,true);
+  let p=44; for(let i=0;i<n;i++){ let s=Math.max(-1,Math.min(1,data[i])); dv.setInt16(p, s<0?s*0x8000:s*0x7FFF, true); p+=2; }
+  return new Blob([buf],{type:'audio/wav'});
 }
 async function sendVoice(blob,dur){
   const ch=window._cur; if(!ch) return;
