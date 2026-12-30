@@ -172,6 +172,30 @@ window.Athar = {
   },
   // ----- السوشيال -----
   async socialLinks() { const { data } = await sb.from('social_links').select('*').order('sort'); return data || []; },
+  // ----- المهام -----
+  async tasks(officeId) {
+    let q = sb.from('tasks')
+      .select('*, assignee:profiles!tasks_assignee_id_fkey(full_name), creator:profiles!tasks_created_by_fkey(full_name), offices(name_ar)')
+      .order('created_at', { ascending: false });
+    if (officeId) q = q.eq('office_id', officeId);
+    const { data } = await q;
+    return data || [];
+  },
+  async createTask(p) {
+    const u = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('tasks').insert({ ...p, created_by: u.id }).select('id').single();
+    if (error) throw error;
+    return data;
+  },
+  async updateTask(id, patch) {
+    const { error } = await sb.from('tasks').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+  },
+  async deleteTask(id) {
+    const { data, error } = await sb.from('tasks').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('غير مسموح بحذف هذه المهمة.');
+  },
   // ----- بحث عام (RLS يحصر النتائج تلقائياً) -----
   async search(q) {
     const like = '%' + q + '%';

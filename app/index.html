@@ -145,6 +145,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div class="navitem" data-p="notif"><span class="i">🔔</span> الإشعارات<span class="nbadge" id="nb-notif"></span></div>
     <div class="navitem" data-p="search"><span class="i">🔎</span> بحث</div>
     <div class="navitem" data-p="meetings"><span class="i">📅</span> الاجتماعات</div>
+    <div class="navitem" data-p="tasks"><span class="i">📋</span> المهام</div>
     <div class="navitem" data-p="team"><span class="i">👥</span> الفريق</div>
     <div class="navitem" data-p="directory"><span class="i">📇</span> دليل الأعضاء</div>
     <div class="navitem" data-p="posts"><span class="i">📰</span> منشورات المكتب</div>
@@ -178,7 +179,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=16"></script>
+<script src="../assets/supa.js?v=17"></script>
 <script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -257,6 +258,20 @@ async function doSearch(){
     box.innerHTML=html||'<div style="color:var(--gray)">لا نتائج لـ «'+esc(q)+'».</div>';
   }catch(e){ box.innerHTML='<div style="color:var(--gray)">تعذّر البحث.</div>'; }
 }
+/* ----- المهام ----- */
+async function addTask(){
+  const s=document.getElementById('tk-status');
+  const title=document.getElementById('tk-title').value.trim(); if(!title){ s.textContent='اكتب عنوان المهمة'; return; }
+  const admin=state.role==='platform_admin';
+  const office_id=admin?((document.getElementById('tk-office')||{}).value):state.office_id;
+  if(!office_id){ s.textContent='ما عندك مكتب بعد'; return; }
+  const assignee_id=((document.getElementById('tk-assignee')||{}).value)||null;
+  const due=((document.getElementById('tk-due')||{}).value)||null;
+  try{ s.textContent='… جارِ الإضافة'; await Athar.createTask({ office_id, title, description:document.getElementById('tk-desc').value.trim()||null, assignee_id, due_date:due }); go('tasks'); }
+  catch(e){ s.textContent='تعذّر: '+(e.message||e); }
+}
+async function setTaskStatus(id,status){ try{ await Athar.updateTask(id,{status}); }catch(e){ alert('تعذّر: '+(e.message||e)); } go('tasks'); }
+async function delTask(id){ if(!confirm('حذف هذه المهمة؟'))return; try{ await Athar.deleteTask(id); go('tasks'); }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); } }
 /* ----- دليل الأعضاء ----- */
 function dirCard(m){
   const init=(m.full_name||'؟').trim().charAt(0)||'؟';
@@ -416,7 +431,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',directory:'دليل الأعضاء',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -434,7 +449,7 @@ const PAGES={
 notif: async()=>{
   const list=await Athar.notifications(50);
   const unread=list.filter(n=>!n.is_read).length;
-  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',system:'🔔'}[t]||'🔔');
+  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',task:'📋',system:'🔔'}[t]||'🔔');
   refreshNotifBadge();
   return `<div class="page"><h3 class="ptitle">الإشعارات 🔔</h3><p class="psub">${unread?unread+' غير مقروء':'كل شي مقروء'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">
@@ -496,6 +511,40 @@ search: async()=>{
   return `<div class="page"><h3 class="ptitle">بحث 🔎</h3><p class="psub">في المنشورات والاجتماعات والمواضيع والملفات والأعضاء</p>
     <input class="inp" id="gs-q" placeholder="اكتب كلمة للبحث (حرفين على الأقل)…" oninput="runSearch()" style="margin-bottom:16px">
     <div id="gs-res"><div style="color:var(--gray)">ابدأ الكتابة للبحث…</div></div></div>`;
+},
+tasks: async()=>{
+  const admin=state.role==='platform_admin';
+  const all=await Athar.tasks(admin?null:state.office_id);
+  window._tasks=all;
+  const team=state.office_id?await Athar.teamOf(state.office_id):[];
+  const offs=admin?await Athar.offices():[];
+  const cols=[['todo','قيد الانتظار','t-gray'],['doing','جارية','t-blue'],['done','منجزة','t-green']];
+  const card=t=>`<div class="card" style="margin-bottom:10px">
+    <div style="font-weight:800">${esc(t.title)}</div>
+    ${t.description?`<div style="color:var(--gray);font-size:.85rem;margin-top:3px">${esc(t.description)}</div>`:''}
+    <div style="color:var(--gray);font-size:.8rem;margin-top:5px">${t.assignee?('👤 '+esc(t.assignee.full_name)):'غير مُسنَدة'}${t.due_date?' · 📆 '+esc(t.due_date):''}${admin&&t.offices?' · 🏢 '+esc(t.offices.name_ar):''}</div>
+    <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+      <select class="inp" style="margin:0;padding:6px 8px;font-size:.82rem;width:auto" onchange="setTaskStatus('${t.id}',this.value)">${cols.map(c=>`<option value="${c[0]}" ${t.status===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);width:auto" onclick="delTask('${t.id}')">🗑️</button>
+    </div></div>`;
+  const colHtml=(st,label,tag)=>`<div><h4 style="margin-bottom:10px"><span class="tag ${tag}">${label}</span> ${all.filter(t=>t.status===st).length}</h4>${all.filter(t=>t.status===st).map(card).join('')||'<div style="color:var(--gray);font-size:.85rem">—</div>'}</div>`;
+  const canAdd=state.office_id||admin;
+  const addForm=canAdd?`<details class="card" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:800">➕ مهمة جديدة</summary>
+    <div style="margin-top:14px">
+      <input class="inp" id="tk-title" placeholder="عنوان المهمة *">
+      <textarea class="inp" id="tk-desc" placeholder="تفاصيل (اختياري)" rows="2"></textarea>
+      ${admin?`<select class="inp" id="tk-office">${offs.map(o=>`<option value="${o.id}">🏢 ${esc(o.name_ar)}</option>`).join('')}</select>`:''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <select class="inp" id="tk-assignee" style="flex:1;min-width:160px"><option value="">— بدون إسناد —</option>${team.map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join('')}</select>
+        <input class="inp" id="tk-due" type="date" style="width:170px" title="تاريخ الاستحقاق">
+      </div>
+      <button class="btn btn-sm btn-primary" style="width:auto" onclick="addTask()">إضافة</button>
+      <span id="tk-status" style="margin-inline-start:10px;font-size:.85rem;color:var(--gray)"></span>
+    </div></details>`:'';
+  return `<div class="page"><h3 class="ptitle">المهام 📋</h3><p class="psub">${all.length} مهمة${admin?' (كل المكاتب)':' في '+esc(state.team)}</p>
+    ${addForm}
+    <div class="grid g3">${cols.map(c=>colHtml(c[0],c[1],c[2])).join('')}</div>
+  </div>`;
 },
 directory: async()=>{
   const mem=await Athar.directory();
