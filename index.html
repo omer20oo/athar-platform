@@ -267,8 +267,8 @@ html[data-theme=dark] .stats .s .l{color:#9DB2C6}
 <section id="news" class="news">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec-title" data-i18n="news_title">آخر الأخبار</h2>
-      <p class="lead" data-i18n="news_lead">كل ما تنشره المكاتب يظهر هنا مباشرة.</p>
+      <h2 class="sec-title" data-i18n="news_title">آخر أخبار السودان</h2>
+      <p class="lead" data-i18n="news_lead">أحدث أخبار السودان من كبرى المصادر، تُحدَّث تلقائياً على مدار الساعة.</p>
     </div>
     <div class="cards" id="news-grid"><div class="ncard"><div class="bd" style="color:var(--gray)" data-i18n="news_loading">… جارِ التحميل</div></div></div>
     <div style="text-align:center;margin-top:40px"><a class="btn btn-line" href="news.html" data-i18n="news_all">كل أخبار السودان</a></div>
@@ -378,7 +378,7 @@ const I18N={
   hero_cta1:"تعرّف على مكاتبنا",hero_cta2:"انضم إلينا",
   stat_off:"مكاتب متخصّصة",stat_sudan_v:"السودان",stat_sudan_l:"محور اهتمامنا",stat_athar_v:"أثر",stat_athar_l:"قيمة ومنهج",
   off_title:"مكاتب المؤسسة",off_lead:"فرق متخصّصة، لكلٍّ منها صفحتها ومجال عملها — تعمل معاً تحت مظلّة أثر.",off_loading:"… جارِ التحميل",off_error:"تعذّر تحميل المكاتب.",off_go:"عرض الصفحة",
-  news_title:"آخر الأخبار",news_lead:"كل ما تنشره المكاتب يظهر هنا مباشرة.",news_all:"كل أخبار السودان",news_loading:"… جارِ التحميل",news_empty:"لا أخبار بعد.",
+  news_title:"آخر أخبار السودان",news_lead:"أحدث أخبار السودان من كبرى المصادر، تُحدَّث تلقائياً على مدار الساعة.",news_all:"كل أخبار السودان",news_loading:"… جارِ التحميل",news_empty:"لا أخبار بعد.",
   join_h:"كن جزءاً من الأثر",join_p:"تبحث عن فرصة للتطوّع أو العمل ضمن فرقنا؟ قدّم طلب انضمام وسيتواصل معك مسؤول المكتب.",join_btn:"انضم إلينا الآن",
   about_title:"من نحن",about_lead:"من جذورنا نصنع أثراً.",
   about_p1:"نحن مؤسسة مدنية شبابية مستقلة، نؤمن بأن التغيير الحقيقي يبدأ بالوعي والمعرفة، ويتحقق بالعمل والمبادرة والمشاركة المجتمعية.",
@@ -406,7 +406,7 @@ const I18N={
   hero_cta1:"Explore our offices",hero_cta2:"Join us",
   stat_off:"Specialized offices",stat_sudan_v:"Sudan",stat_sudan_l:"Our focus",stat_athar_v:"Athar",stat_athar_l:"A value and a method",
   off_title:"Our Offices",off_lead:"Specialized teams, each with its own page and field of work — working together under Athar.",off_loading:"… Loading",off_error:"Couldn't load offices.",off_go:"View page",
-  news_title:"Latest News",news_lead:"Everything the offices publish appears here.",news_all:"All news",news_loading:"… Loading",news_empty:"No news yet.",
+  news_title:"Latest Sudan News",news_lead:"The latest Sudan news from major outlets, updated automatically around the clock.",news_all:"All Sudan news",news_loading:"… Loading",news_empty:"No news yet.",
   join_h:"Be part of the impact",join_p:"Looking to volunteer or work with our teams? Submit a request and the office lead will get in touch.",join_btn:"Join us now",
   about_title:"Who we are",about_lead:"From our roots, we leave a mark.",
   about_p1:"We're an independent, youth-led civil foundation. We believe real change starts with awareness and knowledge, and takes shape through action, initiative, and showing up for the community.",
@@ -425,7 +425,7 @@ const I18N={
  }
 };
 let LANG=(document.documentElement.lang==='en')?'en':'ar';
-let _offices=null,_posts=null;
+let _offices=null,_posts=null,_news=null;
 document.getElementById('yr').textContent=new Date().getFullYear();
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
@@ -449,17 +449,17 @@ function renderOffices(){
       <span class="go" style="color:${c}">${esc(I18N[LANG].off_go)} ${chev()}</span></a>`;
   }).join('');
 }
+function newsCatColor(c){ return ({'حرب':'#dc2626','سياسة':'#2563eb','إنساني':'#d97706','اقتصاد':'#16a34a','أمن':'#64748b','محلي':'#0891b2','صحة':'#059669'}[c])||'#64748b'; }
 function renderNews(){
-  if(!_posts) return;
+  if(!_news) return;
   const g=document.getElementById('news-grid');
-  g.innerHTML=_posts.length?_posts.map(p=>{
-    const o=p.offices||{},c=safeCol(o.color),d=new Date(p.created_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
-    const nm=tx(o,'name_ar','name_en')||'Athar', title=tx(p,'title','title_en'), body=tx(p,'body','body_en')||'';
-    const cv=p.cover_url?`<img src="${esc(safeUrl(p.cover_url))}" alt="" loading="lazy" decoding="async">`:monogram(nm);
-    return `<a class="ncard" href="post.html?id=${encodeURIComponent(p.id)}" style="text-decoration:none;color:inherit"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
-      <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(nm)}</span>${p.featured?'<span class="ntag" style="background:#f59e0b22;color:#b45309;margin-inline-start:6px">⭐</span>':''}
-      <h4>${esc(title)}</h4><p>${esc(body.slice(0,100))}</p>
-      <time>${d}</time></div></a>`;
+  g.innerHTML=_news.length?_news.map(n=>{
+    const c=newsCatColor(n.category), d=new Date(n.published_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
+    const cv=n.image_url?`<img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:'🗞️';
+    return `<a class="ncard" href="news.html" style="text-decoration:none;color:inherit"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
+      <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(n.category||'عام')}</span>
+      <h4>${esc(n.headline)}</h4><p>${esc((n.summary||'').slice(0,100))}</p>
+      <time>🗞️ ${esc(n.source_name||'')} · ${d}</time></div></a>`;
   }).join(''):`<div class="ncard"><div class="bd" style="color:var(--gray)">${esc(I18N[LANG].news_empty)}</div></div>`;
 }
 
@@ -487,10 +487,10 @@ function applyTheme(t){
 function toggleTheme(){ const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; applyTheme(cur==='dark'?'light':'dark'); }
 
 (async function(){
-  const [offR,postR,socR]=await Promise.allSettled([Athar.offices(),Athar.publishedPosts(3),Athar.socialLinks()]);
+  const [offR,newsR,socR]=await Promise.allSettled([Athar.offices(),Athar.publicSudanNews(3),Athar.socialLinks()]);
   if(offR.status==='fulfilled'){ _offices=offR.value; renderOffices(); }
   else { document.getElementById('offices-grid').innerHTML=`<div class="ocard" style="color:var(--gray)">${esc(I18N[LANG].off_error)}</div>`; document.getElementById('st-off').textContent='—'; }
-  _posts=(postR.status==='fulfilled')?postR.value:[]; renderNews();
+  _news=(newsR.status==='fulfilled')?newsR.value:[]; renderNews();
   if(socR.status==='fulfilled'){ const ig=(socR.value||[]).find(x=>x.platform==='instagram'); if(ig)document.getElementById('ig').href=safeUrl(ig.url); }
 })();
 
