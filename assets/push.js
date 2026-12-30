@@ -301,6 +301,15 @@
     else holder.appendChild(b);
   }
 
+  window.AtharPush = {
+    open: function () { injectCSS(); if (!overlay) buildOverlay(); open(); },
+    supported: SUPPORTED,
+    isIOS: isIOS,
+    standalone: standalone,
+    permission: function () { return (window.Notification && Notification.permission) || 'default'; },
+    enabled: function () { return SUPPORTED && window.Notification && Notification.permission === 'granted'; }
+  };
+
   function init() {
     injectCSS(); buildOverlay(); placeBell();
     // keep bell label in sync when the site language toggles (i18n.js calls window.onLangChange)

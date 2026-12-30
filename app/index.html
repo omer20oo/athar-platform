@@ -10,8 +10,13 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#0E3A5C">
 <script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<link rel="apple-touch-icon" href="../assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-180.png">
 <link rel="icon" href="../assets/img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Athar">
+<script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window._deferredInstall=e;});window.addEventListener('appinstalled',function(){window._deferredInstall=null;});</script>
 <style>
 html,body{overflow-x:hidden}
 body{background:var(--snow)}
@@ -199,7 +204,8 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
 <script src="../assets/supa.js?v=21"></script>
-<script src="../assets/push.js?v=4"></script>
+<script src="../assets/push.js?v=5"></script>
+<script src="../assets/onboard.js?v=2"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
@@ -519,6 +525,7 @@ async function enterApp(restore){
   if(!window._livePillTimer) window._livePillTimer=setInterval(refreshLivePill,60000);
   if(window._notifSub){ sb.removeChannel(window._notifSub); }
   window._notifSub=Athar.subscribeNotifications(state.id, ()=>refreshNotifBadge());
+  if(window.AtharOnboard) try{ AtharOnboard.maybeShow(); }catch(e){}
   return true;
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
