@@ -21,6 +21,7 @@
     document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n'); if(d[k]!=null) el.textContent=d[k];});
     document.querySelectorAll('[data-i18n-ph]').forEach(function(el){var k=el.getAttribute('data-i18n-ph'); if(d[k]!=null) el.placeholder=d[k];});
     document.querySelectorAll('[data-i18n-aria]').forEach(function(el){var k=el.getAttribute('data-i18n-aria'); if(d[k]!=null) el.setAttribute('aria-label',d[k]);});
+    document.querySelectorAll('img[data-logo-ar][data-logo-en]').forEach(function(el){var s=el.getAttribute(window.LANG==='en'?'data-logo-en':'data-logo-ar'); if(s) el.src=s;});
     var lb=document.getElementById('langBtn'); if(lb) lb.textContent=(window.LANG==='ar')?'EN':'ع';
     try{localStorage.setItem('athar_lang',window.LANG);}catch(e){}
     if(typeof window.onLangChange==='function') window.onLangChange(window.LANG);

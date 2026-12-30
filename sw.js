@@ -1,11 +1,12 @@
 // Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
-const CACHE = 'athar-v24';
+const CACHE = 'athar-v25';
 const SHELL = [
   './', './index.html', './news.html', './post.html', './join.html', './office.html',
   './privacy.html', './app/', './app/index.html',
   './assets/theme.css', './assets/supa.js', './assets/config.js',
   './assets/i18n.js', './assets/push.js', './assets/onboard.js',
   './assets/img/logo-light.png', './assets/img/logo-dark.png',
+  './assets/img/logo-en-light.png', './assets/img/logo-en-dark.png',
   './assets/img/icon-192.png', './assets/img/icon-512.png',
   './assets/img/icon-maskable-512.png', './assets/img/apple-touch-180.png',
   './assets/img/hero/hero1-pyramids.jpg', './assets/img/hero/hero2-khartoum.jpg',
