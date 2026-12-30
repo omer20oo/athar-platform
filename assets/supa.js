@@ -134,7 +134,8 @@ window.Athar = {
     const out = {};
     const list = (paths || []).filter(Boolean);
     if (!list.length) return out;
-    const { data } = await sb.storage.from('voice').createSignedUrls(list, 3600);
+    const { data, error } = await sb.storage.from('voice').createSignedUrls(list, 3600);
+    if (error) { console.warn('voiceUrls', error); return out; }
     (data || []).forEach(d => { if (d && d.path && d.signedUrl) out[d.path] = d.signedUrl; });
     return out;
   },
@@ -423,6 +424,7 @@ window.Athar = {
   },
   async openTicket(p) {                               // موظف
     const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('انتهت الجلسة، يرجى تسجيل الدخول مجدداً');
     const { error } = await sb.from('support_tickets').insert({
       source: 'staff', reporter_id: user.id,
       reporter_name: p.name || null, subject: p.subject || null, body: p.body, page_url: p.page_url || null
@@ -446,6 +448,7 @@ window.Athar = {
   },
   async replyTicket(ticketId, body, fromSupport) {
     const { data: { user } } = await sb.auth.getUser();
+    if (!user) throw new Error('انتهت الجلسة، يرجى تسجيل الدخول مجدداً');
     const { error } = await sb.from('support_replies').insert({ ticket_id: ticketId, author_id: user.id, from_support: !!fromSupport, body });
     if (error) throw error;
   },

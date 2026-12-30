@@ -1,10 +1,10 @@
 // Service Worker — مؤسسة أثر (شبكة أولاً مع احتياطي من الكاش + إشعارات Web Push)
-const CACHE = 'athar-v30';
+const CACHE = 'athar-v31';
 const SHELL = [
   './', './index.html', './news.html', './post.html', './join.html', './office.html',
   './support.html', './privacy.html', './app/', './app/index.html',
   './manifest.webmanifest', './app/manifest.webmanifest',
-  './assets/theme.css', './assets/supa.js', './assets/config.js',
+  './assets/theme.css', './assets/supa.js', './assets/config.js?v=1',
   './assets/i18n.js', './assets/push.js', './assets/onboard.js',
   './assets/img/logo-light.png', './assets/img/logo-dark.png',
   './assets/img/logo-en-light.png', './assets/img/logo-en-dark.png',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', e => {
 
   const isNav = req.mode === 'navigate';
   // الأصول الثابتة/المُبصَّمة (?v= أو css/js/صور): الكاش أولاً — لا إعادة تنزيل في كل زيارة
-  const isStatic = u.search.includes('v=') || /\.(css|js|png|jpe?g|svg|webp|ico|woff2?)$/i.test(u.pathname);
+  const isStatic = u.searchParams.has('v') || /\.(css|js|png|jpe?g|svg|webp|ico|woff2?)$/i.test(u.pathname);
 
   if (isStatic && !isNav) {
     e.respondWith(

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data: blob:; media-src 'self' https://ycgmdzqqseabblarqwdh.supabase.co blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data: blob:; media-src 'self' https://ycgmdzqqseabblarqwdh.supabase.co blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>منصّة أثر — لوحة الفرق</title>
 <link rel="stylesheet" href="../assets/theme.css?v=3">
@@ -218,8 +218,8 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
-<script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=23"></script>
+<script src="../assets/config.js?v=1"></script>
+<script src="../assets/supa.js?v=24"></script>
 <script src="../assets/push.js?v=5"></script>
 <script src="../assets/onboard.js?v=3"></script>
 <script>
@@ -405,6 +405,11 @@ async function addTask(){
   const due=((document.getElementById('tk-due')||{}).value)||null;
   try{ s.textContent='… جارِ الإضافة'; await Athar.createTask({ office_id, title, description:document.getElementById('tk-desc').value.trim()||null, assignee_id, due_date:due }); go('tasks'); }
   catch(e){ s.textContent='تعذّر: '+(e.message||e); }
+}
+async function reloadTkAssignees(officeId){
+  const sel=document.getElementById('tk-assignee'); if(!sel)return;
+  let team=[]; try{ team=officeId?await Athar.teamOf(officeId):[]; }catch(_){}
+  sel.innerHTML='<option value="">— بدون إسناد —</option>'+team.map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join('');
 }
 async function setTaskStatus(id,status){ try{ await Athar.updateTask(id,{status}); }catch(e){ alert('تعذّر: '+(e.message||e)); } go('tasks'); }
 async function delTask(id){ if(!confirm('حذف هذه المهمة؟'))return; try{ await Athar.deleteTask(id); go('tasks'); }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); } }
@@ -728,8 +733,9 @@ tasks: async()=>{
   const admin=state.role==='platform_admin';
   const all=await Athar.tasks(admin?null:state.office_id);
   window._tasks=all;
-  const team=state.office_id?await Athar.teamOf(state.office_id):[];
   const offs=admin?await Athar.offices():[];
+  const defOffice=admin?(offs[0]&&offs[0].id):state.office_id;
+  const team=defOffice?await Athar.teamOf(defOffice):[];
   const cols=[['todo','قيد الانتظار','t-gray'],['doing','جارية','t-blue'],['done','منجزة','t-green']];
   const today=sdToday();
   const card=t=>{ const over=t.due_date&&t.status!=='done'&&t.due_date<today; return `<div class="card" style="margin-bottom:10px;${over?'border-color:var(--danger)':''}">
@@ -746,7 +752,7 @@ tasks: async()=>{
     <div style="margin-top:14px">
       <input class="inp" id="tk-title" placeholder="عنوان المهمة *">
       <textarea class="inp" id="tk-desc" placeholder="تفاصيل (اختياري)" rows="2"></textarea>
-      ${admin?`<select class="inp" id="tk-office">${offs.map(o=>`<option value="${o.id}">🏢 ${esc(o.name_ar)}</option>`).join('')}</select>`:''}
+      ${admin?`<select class="inp" id="tk-office" onchange="reloadTkAssignees(this.value)">${offs.map(o=>`<option value="${o.id}">🏢 ${esc(o.name_ar)}</option>`).join('')}</select>`:''}
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <select class="inp" id="tk-assignee" style="flex:1;min-width:160px"><option value="">— بدون إسناد —</option>${team.map(m=>`<option value="${m.id}">${esc(m.full_name)}</option>`).join('')}</select>
         <input class="inp" id="tk-due" type="date" style="width:170px" title="تاريخ الاستحقاق">
@@ -772,7 +778,15 @@ mroom: async()=>{
   if(!id) return '<div class="page"><div class="card" style="color:var(--gray)">افتح الاجتماع من صفحة الاجتماعات.</div></div>';
   const msgs=await Athar.meetingMessages(id);
   if(window._mroomSub){ try{ sb.removeChannel(window._mroomSub); }catch(e){} window._mroomSub=null; }
-  window._mroomSub=Athar.subscribeMeetingRoom(id, m=>appendMroomMsg(m));
+  window._authors=window._authors||{};
+  window._mroomSub=Athar.subscribeMeetingRoom(id, async m=>{
+    if(!(m.author&&m.author.full_name)&&m.author_id){
+      let nm=window._authors[m.author_id];
+      if(!nm){ try{ const {data:pr}=await sb.from('profiles').select('full_name').eq('id',m.author_id).single(); nm=pr&&pr.full_name; if(nm) window._authors[m.author_id]=nm; }catch(_){} }
+      m.author={full_name:nm||'عضو'};
+    }
+    appendMroomMsg(m);
+  });
   return `<div class="page">
     <button class="btn btn-sm" style="background:var(--snow);width:auto;margin-bottom:12px" onclick="go('meetings')">← الاجتماعات</button>
     <h3 class="ptitle">💬 ${esc(mtg.title||'غرفة الاجتماع')}</h3>
