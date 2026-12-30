@@ -191,6 +191,7 @@ function fmtSD(iso){ try{ return new Intl.DateTimeFormat('ar',{timeZone:SD_TZ,we
 function sdLocalToUTC(v){ const [d,t]=v.split('T'); const [Y,Mo,D]=d.split('-').map(Number); const [H,Mi]=t.split(':').map(Number); return new Date(Date.UTC(Y,Mo-1,D,H,Mi)-2*3600000).toISOString(); }
 function rel(iso,dur){ const start=new Date(iso).getTime(), now=Date.now(), end=start+(dur||60)*60000; if(now>=start&&now<=end)return{state:'live',txt:'مباشر الآن'}; if(now>end)return{state:'past',txt:'انتهى'}; const s=Math.floor((start-now)/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); return{state:'soon',txt: dd>0?('بعد '+dd+' يوم'): h>0?('بعد '+h+' ساعة'+(m?' و'+m+' د':'')):('بعد '+Math.max(1,m)+' دقيقة')}; }
 function canJoinM(m){ const start=new Date(m.starts_at).getTime(), now=Date.now(), end=start+(m.duration_min||60)*60000; return now>=start-10*60000 && now<=end; }
+function sdToday(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:SD_TZ}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } }
 function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h);return AV[Math.abs(h)%AV.length];}
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
@@ -519,14 +520,15 @@ tasks: async()=>{
   const team=state.office_id?await Athar.teamOf(state.office_id):[];
   const offs=admin?await Athar.offices():[];
   const cols=[['todo','قيد الانتظار','t-gray'],['doing','جارية','t-blue'],['done','منجزة','t-green']];
-  const card=t=>`<div class="card" style="margin-bottom:10px">
-    <div style="font-weight:800">${esc(t.title)}</div>
+  const today=sdToday();
+  const card=t=>{ const over=t.due_date&&t.status!=='done'&&t.due_date<today; return `<div class="card" style="margin-bottom:10px;${over?'border-color:var(--danger)':''}">
+    <div style="font-weight:800">${esc(t.title)}${over?' <span class="tag" style="background:rgba(239,68,68,.14);color:var(--danger)">⚠️ متأخرة</span>':''}</div>
     ${t.description?`<div style="color:var(--gray);font-size:.85rem;margin-top:3px">${esc(t.description)}</div>`:''}
     <div style="color:var(--gray);font-size:.8rem;margin-top:5px">${t.assignee?('👤 '+esc(t.assignee.full_name)):'غير مُسنَدة'}${t.due_date?' · 📆 '+esc(t.due_date):''}${admin&&t.offices?' · 🏢 '+esc(t.offices.name_ar):''}</div>
     <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
       <select class="inp" style="margin:0;padding:6px 8px;font-size:.82rem;width:auto" onchange="setTaskStatus('${t.id}',this.value)">${cols.map(c=>`<option value="${c[0]}" ${t.status===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select>
       <button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger);width:auto" onclick="delTask('${t.id}')">🗑️</button>
-    </div></div>`;
+    </div></div>`; };
   const colHtml=(st,label,tag)=>`<div><h4 style="margin-bottom:10px"><span class="tag ${tag}">${label}</span> ${all.filter(t=>t.status===st).length}</h4>${all.filter(t=>t.status===st).map(card).join('')||'<div style="color:var(--gray);font-size:.85rem">—</div>'}</div>`;
   const canAdd=state.office_id||admin;
   const addForm=canAdd?`<details class="card" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:800">➕ مهمة جديدة</summary>
