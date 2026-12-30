@@ -51,6 +51,10 @@ body{line-height:1.7}
 .art p{color:var(--gray);font-size:.95rem;flex:1}
 .art .date{color:#5a6472;font-size:.82rem;margin-top:12px}
 .empty{grid-column:1/-1;text-align:center;color:var(--gray);padding:60px 0;background:transparent}
+.sect{font-size:1.5rem;color:var(--navy);margin:0 0 6px}
+.sect-sub{color:var(--gray);margin:0 0 20px;font-size:.95rem}
+.art details summary{list-style:none}
+.art details summary::-webkit-details-marker{display:none}
 .foot{background:var(--navy);color:#9aa3b2;text-align:center;padding:26px;font-size:.88rem}
 .foot a{color:var(--gold)}
 @media(max-width:600px){.hero h1{font-size:1.8rem}.navlinks a{margin-inline-start:12px;font-size:.85rem}}
@@ -79,6 +83,13 @@ body{line-height:1.7}
 </header>
 
 <main class="wrap">
+  <h2 class="sect" data-i18n="sn_h">آخر أخبار السودان</h2>
+  <p class="sect-sub" data-i18n="sn_sub">تُجمع آلياً من كبرى المصادر وتُحدّث على مدار الساعة.</p>
+  <div class="filters" id="sn-filters"></div>
+  <div class="feed" id="sn-feed"><div class="empty" data-i18n="news_loading">… جارِ تحميل الأخبار</div></div>
+
+  <h2 class="sect" style="margin-top:52px" data-i18n="off_h">من مكاتب أثر</h2>
+  <p class="sect-sub" data-i18n="off_sub">أنشطة ومستجدات مكاتب مؤسسة أثر.</p>
   <div class="filters" id="filters"><button class="chip active" data-f="all" data-i18n="filter_all">الكل</button></div>
   <div class="feed" id="feed"><div class="empty" data-i18n="news_loading">… جارِ تحميل الأخبار</div></div>
 </main>
@@ -87,14 +98,14 @@ body{line-height:1.7}
 
 <script>
 window.PAGE_I18N={
- ar:{__title:"أخبار السودان — مؤسسة أثر",news_eyebrow:"مركز الأخبار",news_h1:"أخبار السودان",news_p:"تغطية ومستجدات من مكاتب مؤسسة أثر — يحدّثها فريق الإعلام مباشرة.",filter_all:"الكل",news_loading:"… جارِ تحميل الأخبار",news_empty:"لا توجد أخبار في هذا القسم بعد.",news_error:"تعذّر تحميل الأخبار الآن.",foot:"مؤسسة أثر — مكتب الإعلام والاتصال"},
- en:{__title:"Sudan News — Athar Foundation",news_eyebrow:"News Center",news_h1:"Sudan News",news_p:"Coverage and updates from Athar's offices — kept current by the media office.",filter_all:"All",news_loading:"… Loading news",news_empty:"No news in this section yet.",news_error:"Couldn't load news right now.",foot:"Athar Foundation — Media & Communication Office"}
+ ar:{__title:"أخبار السودان — مؤسسة أثر",news_eyebrow:"مركز الأخبار",news_h1:"أخبار السودان",news_p:"آخر أخبار السودان من كبرى المصادر، إضافةً إلى أنشطة مكاتب مؤسسة أثر.",filter_all:"الكل",news_loading:"… جارِ تحميل الأخبار",news_empty:"لا توجد أخبار في هذا القسم بعد.",news_error:"تعذّر تحميل الأخبار الآن.",sn_h:"آخر أخبار السودان",sn_sub:"تُجمع آلياً من كبرى المصادر وتُحدّث على مدار الساعة.",off_h:"من مكاتب أثر",off_sub:"أنشطة ومستجدات مكاتب مؤسسة أثر.",sn_more:"اقرأ الخبر كاملاً",sn_source:"المصدر ↗",foot:"مؤسسة أثر — مكتب الإعلام والاتصال"},
+ en:{__title:"Sudan News — Athar Foundation",news_eyebrow:"News Center",news_h1:"Sudan News",news_p:"The latest Sudan news from major outlets, plus updates from Athar's offices.",filter_all:"All",news_loading:"… Loading news",news_empty:"No news in this section yet.",news_error:"Couldn't load news right now.",sn_h:"Latest Sudan News",sn_sub:"Collected automatically from major outlets, updated around the clock.",off_h:"From Athar's Offices",off_sub:"Activities and updates from Athar Foundation's offices.",sn_more:"Read full story",sn_source:"Source ↗",foot:"Athar Foundation — Media & Communication Office"}
 };
 </script>
 <script src="assets/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="assets/config.js"></script>
-<script src="assets/supa.js?v=19"></script>
+<script src="assets/supa.js?v=20"></script>
 <script src="assets/push.js?v=4"></script>
 <script>
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -122,7 +133,42 @@ function buildFilters(){
   fil.innerHTML=`<button class="chip${activeFilter==='all'?' active':''}" data-f="all">${esc(T('filter_all'))}</button>`+
     Object.values(OFFS).map(o=>`<button class="chip${activeFilter===o.slug?' active':''}" data-f="${esc(o.slug)}">${esc(tx(o,'name_ar','name_en'))}</button>`).join('');
 }
-window.onLangChange=function(){ buildFilters(); render(); };
+/* ---- أخبار السودان (تغذية ذكاء اصطناعي، قراءة عامة) ---- */
+function snCatColor(c){ return ({'حرب':'#dc2626','سياسة':'#2563eb','إنساني':'#d97706','اقتصاد':'#16a34a','أمن':'#64748b','محلي':'#0891b2','صحة':'#059669'}[c])||'#64748b'; }
+function snDate(iso){ try{ return new Date(iso).toLocaleDateString(window.LANG==='en'?'en-GB':'ar',{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
+let SN=[], snFilter='all';
+function snRender(){
+  const feed=document.getElementById('sn-feed');
+  const list=snFilter==='all'?SN:SN.filter(n=>n.category===snFilter);
+  if(!list.length){ feed.innerHTML='<div class="empty">'+esc(T('news_empty'))+'</div>'; return; }
+  feed.innerHTML=list.map(n=>{
+    const col=snCatColor(n.category);
+    const cover=n.image_url?`<img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:'🗞️';
+    const lead=(n.summary||n.body||'');
+    return `<div class="art"><div class="cover" style="background:linear-gradient(135deg,${col},var(--navy))">${cover}</div>
+      <div class="body"><span class="office-tag" style="background:${col}22;color:${col}">${esc(n.category||'عام')}</span>
+      <h3>${esc(n.headline)}</h3>
+      <p>${esc(lead.slice(0,180))}${lead.length>180?'…':''}</p>
+      ${n.body?`<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--blue);font-weight:700;font-size:.9rem">${esc(T('sn_more'))}</summary><div style="white-space:pre-wrap;line-height:1.9;margin-top:8px;font-size:.93rem;color:#2a3340">${esc(n.body)}</div></details>`:''}
+      <div class="date">🗞️ ${esc(n.source_name||'')} · ${snDate(n.published_at)}${n.source_url?` · <a href="${esc(safeUrl(n.source_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700">${esc(T('sn_source'))}</a>`:''}</div>
+      </div></div>`;
+  }).join('');
+}
+function snBuildFilters(){
+  const cats=['حرب','سياسة','إنساني','اقتصاد','أمن','صحة'];
+  const present=cats.filter(c=>SN.some(n=>n.category===c));
+  document.getElementById('sn-filters').innerHTML=`<button class="chip${snFilter==='all'?' active':''}" data-sf="all">${esc(T('filter_all'))}</button>`+present.map(c=>`<button class="chip${snFilter===c?' active':''}" data-sf="${esc(c)}">${esc(c)}</button>`).join('');
+}
+window.onLangChange=function(){ buildFilters(); render(); snBuildFilters(); snRender(); };
+(async function(){
+  try{
+    SN=await Athar.publicSudanNews(40);
+    snBuildFilters(); snRender();
+    document.getElementById('sn-filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+      document.querySelectorAll('#sn-filters .chip').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');snFilter=b.dataset.sf;snRender();});
+  }catch(e){ document.getElementById('sn-feed').innerHTML='<div class="empty">'+esc(T('news_error'))+'</div>'; }
+})();
 (async function(){
   try{
     ALL=await Athar.publishedPosts(60);

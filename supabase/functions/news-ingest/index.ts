@@ -5,6 +5,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const FEEDS = [
   { name: "سودان تربيون", url: "https://sudantribune.net/feed/", sudanOnly: true },
   { name: "راديو دبنقا", url: "https://www.dabangasudan.org/ar/feed", sudanOnly: true },
+  { name: "دارفور24", url: "https://www.darfur24.com/feed/", sudanOnly: true },
 ];
 
 // تجاهل البرامج الإذاعية والنشرات الدورية (ليست أخباراً)

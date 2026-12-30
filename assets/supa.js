@@ -231,6 +231,10 @@ window.Athar = {
       .limit(limit);
     return data || [];
   },
+  async publicSudanNews(limit = 40) {
+    const { data } = await sb.rpc('public_sudan_news', { p_limit: limit });
+    return data || [];
+  },
   async addNews(p) {
     const u = (await sb.auth.getUser()).data.user;
     const { data, error } = await sb.from('sudan_news').insert({ ...p, is_ai: false, created_by: u.id }).select('id').single();
