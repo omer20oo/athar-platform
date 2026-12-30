@@ -143,8 +143,10 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div class="logo"><img src="../assets/img/logo-dark.png" alt="أثر"><b>منصّة أثر</b></div>
     <div class="navitem active" data-p="home"><span class="i">🏠</span> الرئيسية</div>
     <div class="navitem" data-p="notif"><span class="i">🔔</span> الإشعارات<span class="nbadge" id="nb-notif"></span></div>
+    <div class="navitem" data-p="search"><span class="i">🔎</span> بحث</div>
     <div class="navitem" data-p="meetings"><span class="i">📅</span> الاجتماعات</div>
     <div class="navitem" data-p="team"><span class="i">👥</span> الفريق</div>
+    <div class="navitem" data-p="directory"><span class="i">📇</span> دليل الأعضاء</div>
     <div class="navitem" data-p="posts"><span class="i">📰</span> منشورات المكتب</div>
     <div class="navitem" data-p="forum"><span class="i">💬</span> المنتدى</div>
     <div class="navitem" data-p="chat"><span class="i">⚡</span> المحادثات</div>
@@ -176,7 +178,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=14"></script>
+<script src="../assets/supa.js?v=16"></script>
 <script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -234,6 +236,43 @@ async function enablePush(){
     set('تم تفعيل تنبيهات الجوال ✓ — بتوصلك الإشعارات حتى واللوحة مقفولة.',true);
   }catch(e){ set(Notification.permission==='denied'?'الإشعارات محظورة — فعّلها من إعدادات المتصفح للموقع.':'تعذّر التفعيل، حاول مجدداً.'); }
 }
+/* ----- بحث عام ----- */
+let _gsT=null;
+function runSearch(){ clearTimeout(_gsT); _gsT=setTimeout(doSearch,300); }
+async function doSearch(){
+  const q=(document.getElementById('gs-q').value||'').trim();
+  const box=document.getElementById('gs-res'); if(!box)return;
+  if(q.length<2){ box.innerHTML='<div style="color:var(--gray)">اكتب حرفين على الأقل…</div>'; return; }
+  box.innerHTML='<div style="color:var(--gray)">… جارِ البحث</div>';
+  try{
+    const r=await Athar.search(q);
+    const sec=(t,items,render)=> items.length?`<h4 style="margin:18px 0 8px">${t} (${items.length})</h4>${items.map(render).join('')}`:'';
+    const row=(onclick,inner)=>`<div class="card" style="margin-bottom:8px;cursor:pointer" onclick="${onclick}">${inner}</div>`;
+    const html=
+      sec('📰 منشورات', r.posts, p=>row(`window.open('../post.html?id=${encodeURIComponent(p.id)}','_blank')`, `<b>${esc(p.title)}</b> <span class="tag t-gray">${p.offices?esc(p.offices.name_ar):''}</span>`))+
+      sec('📅 اجتماعات', r.meetings, m=>row(`go('meetings')`, `<b>${esc(m.title)}</b> <span class="tag t-gray">${fmtSD(m.starts_at)}</span>`))+
+      sec('💬 مواضيع', r.threads, t=>row(`openThread('${t.id}')`, `<b>${esc(t.title)}</b>`))+
+      sec('📎 ملفات', r.files, f=>row(`go('files')`, `<b>${esc(f.title)}</b>`))+
+      sec('👤 أعضاء', r.members, u=>row(`go('directory')`, `<b>${esc(u.full_name)}</b> <span class="tag t-gray">${u.offices?esc(u.offices.name_ar):''}</span>`));
+    box.innerHTML=html||'<div style="color:var(--gray)">لا نتائج لـ «'+esc(q)+'».</div>';
+  }catch(e){ box.innerHTML='<div style="color:var(--gray)">تعذّر البحث.</div>'; }
+}
+/* ----- دليل الأعضاء ----- */
+function dirCard(m){
+  const init=(m.full_name||'؟').trim().charAt(0)||'؟';
+  const color=(m.offices&&m.offices.color)||'#2D6CDF';
+  const role=m.app_role==='platform_admin'?'أدمن المؤسسة':m.app_role==='office_admin'?'أدمن مكتب':'عضو';
+  const s=((m.full_name||'')+' '+(m.offices?m.offices.name_ar:'')+' '+role+' '+(m.role_title||'')).toLowerCase();
+  return `<div class="card" data-s="${esc(s)}" style="display:flex;gap:14px;align-items:flex-start">
+    <div style="width:46px;height:46px;border-radius:50%;background:${esc(color)};color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:1.1rem">${esc(init)}</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:800">${esc(m.full_name||'—')}</div>
+      <div style="color:var(--gray);font-size:.84rem">${role}${m.role_title?' · '+esc(m.role_title):''}</div>
+      <div style="color:var(--gray);font-size:.82rem;margin-top:2px">🏢 ${m.offices?esc(m.offices.name_ar):'بدون مكتب'}</div>
+      ${m.bio?`<div style="font-size:.85rem;margin-top:5px">${esc(m.bio)}</div>`:''}
+    </div></div>`;
+}
+function filterDir(){ const q=(document.getElementById('dir-q').value||'').trim().toLowerCase(); document.querySelectorAll('#dir-list .card').forEach(c=>{ c.style.display=(!q||(c.getAttribute('data-s')||'').includes(q))?'':'none'; }); }
 /* ----- الاجتماعات ----- */
 function mtgCard(m,rs,myStat){
   const r=rel(m.starts_at,m.duration_min);
@@ -377,7 +416,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',notif:'الإشعارات',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',directory:'دليل الأعضاء',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -451,6 +490,19 @@ meetings: async()=>{
     ${createForm}
     ${upcoming.length?upcoming.map(m=>mtgCard(m,byMtg(m.id),myStatus(m.id))).join(''):'<div class="card" style="color:var(--gray)">لا اجتماعات قادمة بعد.</div>'}
     ${past.length?`<h4 style="margin:24px 0 12px;color:var(--gray)">اجتماعات سابقة</h4>${past.map(m=>mtgCard(m,byMtg(m.id),myStatus(m.id))).join('')}`:''}
+  </div>`;
+},
+search: async()=>{
+  return `<div class="page"><h3 class="ptitle">بحث 🔎</h3><p class="psub">في المنشورات والاجتماعات والمواضيع والملفات والأعضاء</p>
+    <input class="inp" id="gs-q" placeholder="اكتب كلمة للبحث (حرفين على الأقل)…" oninput="runSearch()" style="margin-bottom:16px">
+    <div id="gs-res"><div style="color:var(--gray)">ابدأ الكتابة للبحث…</div></div></div>`;
+},
+directory: async()=>{
+  const mem=await Athar.directory();
+  window._dir=mem;
+  return `<div class="page"><h3 class="ptitle">دليل الأعضاء 📇</h3><p class="psub">${mem.length} عضو نشط في المؤسسة</p>
+    <input class="inp" id="dir-q" placeholder="🔎 ابحث بالاسم أو المكتب أو الدور…" oninput="filterDir()" style="margin-bottom:16px">
+    <div id="dir-list" class="grid g2">${mem.map(dirCard).join('')||'<div class="card" style="color:var(--gray)">لا أعضاء بعد.</div>'}</div>
   </div>`;
 },
 mroom: async()=>{

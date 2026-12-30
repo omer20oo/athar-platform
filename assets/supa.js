@@ -172,6 +172,25 @@ window.Athar = {
   },
   // ----- السوشيال -----
   async socialLinks() { const { data } = await sb.from('social_links').select('*').order('sort'); return data || []; },
+  // ----- بحث عام (RLS يحصر النتائج تلقائياً) -----
+  async search(q) {
+    const like = '%' + q + '%';
+    const [posts, meetings, threads, files, members] = await Promise.all([
+      sb.from('posts').select('id,title, offices(name_ar)').ilike('title', like).limit(8),
+      sb.from('meetings').select('id,title,starts_at').ilike('title', like).limit(8),
+      sb.from('threads').select('id,title').ilike('title', like).limit(8),
+      sb.from('files').select('id,title').ilike('title', like).limit(8),
+      sb.from('profiles').select('id,full_name, offices(name_ar)').eq('is_active', true).ilike('full_name', like).limit(8)
+    ]);
+    return { posts: posts.data || [], meetings: meetings.data || [], threads: threads.data || [], files: files.data || [], members: members.data || [] };
+  },
+  // ----- دليل الأعضاء (RLS يستبعد المخفي تلقائياً) -----
+  async directory() {
+    const { data } = await sb.from('profiles')
+      .select('id,full_name,office_id,role_title,bio,avatar_url,app_role, offices(name_ar,color)')
+      .eq('is_active', true).order('full_name');
+    return data || [];
+  },
   // ----- الإشعارات الداخلية -----
   async notifications(limit = 30) {
     const { data } = await sb.from('notifications').select('*')
