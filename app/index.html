@@ -143,6 +143,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
   <aside id="side">
     <div class="logo"><img src="../assets/img/logo-dark.png" alt="أثر"><b>منصّة أثر</b></div>
     <div class="navitem active" data-p="home"><span class="i">🏠</span> الرئيسية</div>
+    <div class="navitem" data-p="sudannews"><span class="i">🗞️</span> أخبار السودان</div>
     <div class="navitem" data-p="notif"><span class="i">🔔</span> الإشعارات<span class="nbadge" id="nb-notif"></span></div>
     <div class="navitem" data-p="search"><span class="i">🔎</span> بحث</div>
     <div class="navitem" data-p="meetings"><span class="i">📅</span> الاجتماعات</div>
@@ -181,7 +182,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=18"></script>
+<script src="../assets/supa.js?v=19"></script>
 <script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -261,6 +262,47 @@ async function doSearch(){
     box.innerHTML=html||'<div style="color:var(--gray)">لا نتائج لـ «'+esc(q)+'».</div>';
   }catch(e){ box.innerHTML='<div style="color:var(--gray)">تعذّر البحث.</div>'; }
 }
+/* ----- أخبار السودان ----- */
+function newsCatColor(c){ return ({'حرب':'#dc2626','سياسة':'#2563eb','إنساني':'#d97706','اقتصاد':'#16a34a','أمن':'#64748b','محلي':'#0891b2','صحة':'#059669'}[c])||'#64748b'; }
+function newsDate(iso){ try{ return new Date(iso).toLocaleDateString('ar',{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
+function newsCard(n,admin){
+  const col=newsCatColor(n.category);
+  const pill=`<span style="background:${col}22;color:${col};padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:800">${esc(n.category||'عام')}</span>`;
+  return `<article class="card" style="margin-bottom:14px">
+    ${n.image_url?`<img src="${safeUrl(n.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px">`:''}
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+      ${pill}<span style="color:var(--gray);font-size:.78rem">🗞️ ${esc(n.source_name||'')}</span>${n.location?`<span style="color:var(--gray);font-size:.78rem">📍 ${esc(n.location)}</span>`:''}
+      <span style="color:var(--gray);font-size:.78rem;margin-inline-start:auto">${n.published_at?newsDate(n.published_at):''}</span>
+    </div>
+    <h4 style="margin:2px 0 6px;font-size:1.08rem;line-height:1.55">${esc(n.headline)}</h4>
+    ${n.summary?`<p style="color:var(--gray);margin:0 0 8px;line-height:1.7">${esc(n.summary)}</p>`:''}
+    <div id="nb-${n.id}" style="display:none;white-space:pre-wrap;line-height:1.95;margin:8px 0">${esc(n.body||'')}</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      ${n.body?`<button class="btn btn-sm" style="width:auto" onclick="toggleNews('${n.id}',this)">اقرأ الخبر كاملاً</button>`:''}
+      ${n.source_url?`<a class="btn btn-sm" style="width:auto;text-decoration:none" href="${safeUrl(n.source_url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}
+      <span style="color:var(--gray);font-size:.72rem">${n.is_ai?'🤖 جُمِع آلياً':'✍️ يدوي'}</span>
+      ${admin?`<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="btn btn-sm" style="width:auto" onclick="editNews('${n.id}')">✏️</button><button class="btn btn-sm" style="width:auto;background:rgba(239,68,68,.12);color:var(--danger)" onclick="delNews('${n.id}')">🗑️</button></span>`:''}
+    </div></article>`;
+}
+function toggleNews(id,btn){ const el=document.getElementById('nb-'+id); if(!el)return; const open=el.style.display!=='none'; el.style.display=open?'none':'block'; btn.textContent=open?'اقرأ الخبر كاملاً':'إخفاء'; }
+function filterNews(){ const c=(document.getElementById('nw-filter')||{}).value||''; const list=document.getElementById('news-list'); const admin=state.role==='platform_admin'; const items=(window._news||[]).filter(n=>!c||n.category===c); list.innerHTML=items.length?items.map(n=>newsCard(n,admin)).join(''):'<div class="card" style="color:var(--gray)">لا أخبار في هذا القسم.</div>'; }
+function resetNewsForm(){ ['nw-id','nw-headline','nw-summary','nw-body','nw-source','nw-location','nw-date','nw-url','nw-image'].forEach(i=>{const e=document.getElementById(i); if(e)e.value='';}); const s=document.getElementById('nw-status'); if(s)s.textContent=''; }
+function editNews(id){ const n=(window._news||[]).find(x=>x.id===id); if(!n)return; const d=document.getElementById('news-form'); if(d)d.open=true;
+  const set=(i,v)=>{const e=document.getElementById(i); if(e)e.value=v||'';};
+  set('nw-id',n.id); set('nw-headline',n.headline); set('nw-summary',n.summary); set('nw-body',n.body); set('nw-source',n.source_name); set('nw-location',n.location); set('nw-url',n.source_url); set('nw-image',n.image_url); set('nw-date',n.published_at?String(n.published_at).slice(0,10):'');
+  const cat=document.getElementById('nw-cat'); if(cat&&n.category)cat.value=n.category;
+  if(d&&d.scrollIntoView)d.scrollIntoView({behavior:'smooth'});
+}
+async function submitNews(){
+  const s=document.getElementById('nw-status');
+  const g=i=>((document.getElementById(i)||{}).value||'').trim();
+  const headline=g('nw-headline'); if(!headline){ s.textContent='العنوان مطلوب'; return; }
+  const payload={ headline, summary:g('nw-summary')||null, body:g('nw-body')||null, source_name:g('nw-source')||null, source_url:g('nw-url')||null, image_url:g('nw-image')||null, category:g('nw-cat')||'عام', location:g('nw-location')||'السودان', published_at:g('nw-date')?new Date(g('nw-date')).toISOString():null };
+  const id=g('nw-id');
+  try{ s.textContent='… جارِ الحفظ'; if(id){ await Athar.updateNews(id,payload); } else { await Athar.addNews(payload); } resetNewsForm(); go('sudannews'); }
+  catch(e){ s.textContent='تعذّر: '+(e.message||e); }
+}
+async function delNews(id){ if(!confirm('حذف هذا الخبر؟'))return; try{ await Athar.deleteNews(id); go('sudannews'); }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); } }
 /* ----- ملفي ----- */
 async function saveProfile(){
   const s=document.getElementById('pf-status');
@@ -448,7 +490,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',profile:'ملفي',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',sudannews:'أخبار السودان',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',profile:'ملفي',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -528,6 +570,37 @@ search: async()=>{
   return `<div class="page"><h3 class="ptitle">بحث 🔎</h3><p class="psub">في المنشورات والاجتماعات والمواضيع والملفات والأعضاء</p>
     <input class="inp" id="gs-q" placeholder="اكتب كلمة للبحث (حرفين على الأقل)…" oninput="runSearch()" style="margin-bottom:16px">
     <div id="gs-res"><div style="color:var(--gray)">ابدأ الكتابة للبحث…</div></div></div>`;
+},
+sudannews: async()=>{
+  const admin=state.role==='platform_admin';
+  const news=await Athar.sudanNews();
+  window._news=news;
+  const cats=['سياسة','حرب','إنساني','اقتصاد','أمن','محلي','صحة','عام'];
+  const addForm=admin?`<details class="card" id="news-form" style="margin-bottom:18px"><summary style="cursor:pointer;font-weight:800">➕ إضافة / تعديل خبر</summary>
+    <div style="margin-top:14px">
+      <input type="hidden" id="nw-id">
+      <input class="inp" id="nw-headline" placeholder="عنوان الخبر *">
+      <input class="inp" id="nw-summary" placeholder="ملخّص قصير">
+      <textarea class="inp" id="nw-body" rows="5" placeholder="نص الخبر كاملاً"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="inp" id="nw-source" placeholder="المصدر (مثال: الجزيرة)" style="flex:1;min-width:150px">
+        <select class="inp" id="nw-cat" style="width:150px">${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="inp" id="nw-location" placeholder="المكان داخل السودان" style="flex:1;min-width:150px">
+        <input class="inp" id="nw-date" type="date" style="width:170px">
+      </div>
+      <input class="inp" id="nw-url" placeholder="رابط المصدر (https://...)">
+      <input class="inp" id="nw-image" placeholder="رابط صورة الحدث (https://...)">
+      <button class="btn btn-sm btn-primary" style="width:auto" onclick="submitNews()">حفظ</button>
+      <button class="btn btn-sm" style="width:auto" onclick="resetNewsForm()">تفريغ</button>
+      <span id="nw-status" style="margin-inline-start:10px;font-size:.85rem;color:var(--gray)"></span>
+    </div></details>`:'';
+  const filter=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><select class="inp" id="nw-filter" style="width:auto;margin:0" onchange="filterNews()"><option value="">كل الأقسام</option>${cats.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div>`;
+  return `<div class="page"><h3 class="ptitle">أخبار السودان 🗞️</h3><p class="psub">آخر ما ينشره الإعلام عن السودان — يُحدّث بالذكاء الاصطناعي${admin?' · يمكنك الإضافة والتعديل والحذف':''}</p>
+    ${addForm}${filter}
+    <div id="news-list">${news.length?news.map(n=>newsCard(n,admin)).join(''):'<div class="card" style="color:var(--gray)">لا أخبار بعد — سيضيفها الذكاء الاصطناعي قريباً.</div>'}</div>
+  </div>`;
 },
 profile: async()=>{
   const p=await Athar.myProfile()||{};

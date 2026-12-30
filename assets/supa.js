@@ -223,6 +223,29 @@ window.Athar = {
     const { error } = await sb.from('profiles').update(patch).eq('id', u.id);
     if (error) throw error;
   },
+  // ----- أخبار السودان (تغذية ذكاء اصطناعي + تحرير الأدمن) -----
+  async sudanNews(limit = 40) {
+    const { data } = await sb.from('sudan_news').select('*')
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    return data || [];
+  },
+  async addNews(p) {
+    const u = (await sb.auth.getUser()).data.user;
+    const { data, error } = await sb.from('sudan_news').insert({ ...p, is_ai: false, created_by: u.id }).select('id').single();
+    if (error) throw error;
+    return data;
+  },
+  async updateNews(id, patch) {
+    const { error } = await sb.from('sudan_news').update(patch).eq('id', id);
+    if (error) throw error;
+  },
+  async deleteNews(id) {
+    const { data, error } = await sb.from('sudan_news').delete().eq('id', id).select('id');
+    if (error) throw error;
+    if (!data || !data.length) throw new Error('غير مسموح.');
+  },
   // ----- الإشعارات الداخلية -----
   async notifications(limit = 30) {
     const { data } = await sb.from('notifications').select('*')
