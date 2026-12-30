@@ -199,14 +199,20 @@ window.Athar = {
   // ----- بحث عام (RLS يحصر النتائج تلقائياً) -----
   async search(q) {
     const like = '%' + q + '%';
-    const [posts, meetings, threads, files, members] = await Promise.all([
+    const [posts, meetings, threads, files, members, news] = await Promise.all([
       sb.from('posts').select('id,title, offices(name_ar)').ilike('title', like).limit(8),
       sb.from('meetings').select('id,title,starts_at').ilike('title', like).limit(8),
       sb.from('threads').select('id,title').ilike('title', like).limit(8),
       sb.from('files').select('id,title').ilike('title', like).limit(8),
-      sb.from('profiles').select('id,full_name, offices(name_ar)').eq('is_active', true).ilike('full_name', like).limit(8)
+      sb.from('profiles').select('id,full_name, offices(name_ar)').eq('is_active', true).ilike('full_name', like).limit(8),
+      sb.from('sudan_news').select('id,headline,source_name,source_url').ilike('headline', like).limit(8)
     ]);
-    return { posts: posts.data || [], meetings: meetings.data || [], threads: threads.data || [], files: files.data || [], members: members.data || [] };
+    return { posts: posts.data || [], meetings: meetings.data || [], threads: threads.data || [], files: files.data || [], members: members.data || [], news: news.data || [] };
+  },
+  async refreshNews() {
+    const { data, error } = await sb.rpc('admin_refresh_news');
+    if (error) throw error;
+    return data;
   },
   // ----- دليل الأعضاء (RLS يستبعد المخفي تلقائياً) -----
   async directory() {
