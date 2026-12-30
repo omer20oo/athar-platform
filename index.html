@@ -454,12 +454,13 @@ function renderNews(){
   if(!_news) return;
   const g=document.getElementById('news-grid');
   g.innerHTML=_news.length?_news.map(n=>{
-    const c=newsCatColor(n.category), d=new Date(n.published_at).toLocaleDateString(LANG==='en'?'en-GB':'ar');
+    const c=newsCatColor(n.category), d=n.published_at?new Date(n.published_at).toLocaleDateString(LANG==='en'?'en-GB':'ar'):'';
     const cv=n.image_url?`<img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:'🗞️';
+    const sm=(n.summary||''); const smTxt=esc(sm.slice(0,100))+(sm.length>100?'…':'');
     return `<a class="ncard" href="news.html" style="text-decoration:none;color:inherit"><div class="cv" style="background:linear-gradient(135deg,${c},var(--navy))">${cv}</div>
       <div class="bd"><span class="ntag" style="background:${c}1f;color:${c}">${esc(n.category||'عام')}</span>
-      <h4>${esc(n.headline)}</h4><p>${esc((n.summary||'').slice(0,100))}</p>
-      <time>🗞️ ${esc(n.source_name||'')} · ${d}</time></div></a>`;
+      <h4>${esc(n.headline)}</h4><p>${smTxt}</p>
+      <time>🗞️ ${esc(n.source_name||'')}${d?' · '+d:''}</time></div></a>`;
   }).join(''):`<div class="ncard"><div class="bd" style="color:var(--gray)">${esc(I18N[LANG].news_empty)}</div></div>`;
 }
 

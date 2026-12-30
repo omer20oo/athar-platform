@@ -26,7 +26,7 @@
 <link rel="icon" href="assets/img/icon-192.png">
 <script>(function(){try{var t=localStorage.getItem('athar_theme');if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('athar_lang');if(l!=='ar'&&l!=='en')l=((navigator.language||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=(l==='ar')?'rtl':'ltr';}catch(e){}})();</script>
 <style>
-body{line-height:1.7}
+body{line-height:1.7;overflow-x:hidden}
 .nav{position:sticky;top:0;z-index:30;background:rgba(14,58,92,.95);backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 5vw}
 .nav .brand img{height:30px;display:block}
 .nav .right{display:flex;align-items:center;gap:14px}
@@ -40,7 +40,7 @@ body{line-height:1.7}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
 .chip{border:1px solid var(--line);background:#fff;color:var(--gray);padding:8px 16px;border-radius:999px;font-family:inherit;font-weight:600;font-size:.9rem;cursor:pointer;transition:.15s}
 .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .art{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.18s}
 .art:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
 .art .cover{position:relative;height:150px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:2rem;font-weight:700;overflow:hidden}
@@ -135,7 +135,7 @@ function buildFilters(){
 }
 /* ---- أخبار السودان (تغذية ذكاء اصطناعي، قراءة عامة) ---- */
 function snCatColor(c){ return ({'حرب':'#dc2626','سياسة':'#2563eb','إنساني':'#d97706','اقتصاد':'#16a34a','أمن':'#64748b','محلي':'#0891b2','صحة':'#059669'}[c])||'#64748b'; }
-function snDate(iso){ try{ return new Date(iso).toLocaleDateString(window.LANG==='en'?'en-GB':'ar',{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
+function snDate(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleDateString(window.LANG==='en'?'en-GB':'ar',{year:'numeric',month:'short',day:'numeric'}); }catch(e){ return ''; } }
 let SN=[], snFilter='all';
 function snRender(){
   const feed=document.getElementById('sn-feed');
@@ -150,12 +150,12 @@ function snRender(){
       <h3>${esc(n.headline)}</h3>
       <p>${esc(lead.slice(0,180))}${lead.length>180?'…':''}</p>
       ${n.body?`<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--blue);font-weight:700;font-size:.9rem">${esc(T('sn_more'))}</summary><div style="white-space:pre-wrap;line-height:1.9;margin-top:8px;font-size:.93rem;color:#2a3340">${esc(n.body)}</div></details>`:''}
-      <div class="date">🗞️ ${esc(n.source_name||'')} · ${snDate(n.published_at)}${n.source_url?` · <a href="${esc(safeUrl(n.source_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700">${esc(T('sn_source'))}</a>`:''}</div>
+      <div class="date">🗞️ ${esc(n.source_name||'')}${snDate(n.published_at)?' · '+snDate(n.published_at):''}${n.source_url?` · <a href="${esc(safeUrl(n.source_url))}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700">${esc(T('sn_source'))}</a>`:''}</div>
       </div></div>`;
   }).join('');
 }
 function snBuildFilters(){
-  const cats=['حرب','سياسة','إنساني','اقتصاد','أمن','صحة'];
+  const cats=['حرب','سياسة','إنساني','اقتصاد','أمن','صحة','محلي','عام'];
   const present=cats.filter(c=>SN.some(n=>n.category===c));
   document.getElementById('sn-filters').innerHTML=`<button class="chip${snFilter==='all'?' active':''}" data-sf="all">${esc(T('filter_all'))}</button>`+present.map(c=>`<button class="chip${snFilter===c?' active':''}" data-sf="${esc(c)}">${esc(c)}</button>`).join('');
 }

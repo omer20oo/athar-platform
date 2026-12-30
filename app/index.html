@@ -130,8 +130,8 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <p>لوحة الفرق والتواصل الداخلي</p>
     <form id="authform" onsubmit="doAuth();return false;">
     <div class="field" id="f-name" style="display:none"><label for="in-name">الاسم الكامل</label><input id="in-name" placeholder="اكتب اسمك"></div>
-    <div class="field"><label for="in-email">البريد الإلكتروني</label><input id="in-email" type="email" placeholder="you@athar.org"></div>
-    <div class="field"><label for="in-pass">كلمة السر</label><input id="in-pass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label for="in-email">البريد الإلكتروني</label><input id="in-email" type="email" autocomplete="email" placeholder="you@athar.org"></div>
+    <div class="field"><label for="in-pass">كلمة السر</label><input id="in-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
     <div id="login-err" role="alert" style="color:var(--danger);font-size:.85rem;margin-bottom:10px;display:none"></div>
     <button class="btn btn-primary" id="btn-auth" type="submit">دخول</button>
     </form>
@@ -199,6 +199,9 @@ function avColor(s){let h=0;for(const c of (s||'ض'))h=c.charCodeAt(0)+((h<<5)-h
 const esc=s=>(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'#';
 const safeCol=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#1E8FD5';
+// دائرة الحرف الأول، وفوقها صورة العضو إن وُجدت؛ تختفي الصورة تلقائياً إن فشل تحميلها فيظهر الحرف.
+function avatarEl(url,init,color,size){const px=size||46;return `<div style="width:${px}px;height:${px}px;border-radius:50%;background:${esc(color||'#2D6CDF')};color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:${px>40?'1.1rem':'.95rem'};position:relative;overflow:hidden">${esc((init||'؟'))}${url&&/^https?:\/\//i.test(url)?`<img src="${esc(safeUrl(url))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}</div>`;}
+function setTopAvatar(name,url){const a=document.getElementById('avatar');if(!a)return;a.style.background=avColor(name);a.style.position='relative';a.style.overflow='hidden';a.innerHTML=esc((name||'ض')[0])+(url&&/^https?:\/\//i.test(url)?`<img src="${esc(safeUrl(url))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:'');}
 const when=d=>new Date(d).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'});
 let signupMode=false;
 
@@ -215,11 +218,12 @@ async function refreshBadges(){
 }
 async function refreshNotifBadge(){ try{ const n=await Athar.unreadCount(); setBadge('bell-count',n); setBadge('nb-notif',n); }catch(e){} }
 async function refreshLivePill(){ const pill=document.getElementById('live-pill'); if(!pill)return; try{ const ms=await Athar.meetings(); const live=ms.some(m=>rel(m.starts_at,m.duration_min).state==='live'); pill.style.display=live?'inline-flex':'none'; }catch(e){} }
-async function openNotif(id,link){
+async function openNotif(id){
+  const link=(window._notifLinks&&window._notifLinks[id])||'';
   try{ await Athar.markRead(id); }catch(e){}
   refreshNotifBadge();
   if(link && link.indexOf('thread:')===0){ window._openThread=link.slice(7); go('thread'); }
-  else if(link){ go(link); } else go('notif');
+  else if(link && PAGES[link]){ go(link); } else go('notif');
 }
 async function markAllNotifs(){ try{ await Athar.markAllRead(); }catch(e){} refreshNotifBadge(); go('notif'); }
 // تفعيل تنبيهات الجوال (Web Push) لإشعارات الفريق من داخل اللوحة
@@ -270,7 +274,7 @@ function newsCard(n,admin){
   const col=newsCatColor(n.category);
   const pill=`<span style="background:${col}22;color:${col};padding:2px 10px;border-radius:999px;font-size:.72rem;font-weight:800">${esc(n.category||'عام')}</span>`;
   return `<article class="card" style="margin-bottom:14px">
-    ${n.image_url?`<img src="${safeUrl(n.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px">`:''}
+    ${n.image_url?`<img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy" onerror="this.style.display='none'" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px">`:''}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
       ${pill}<span style="color:var(--gray);font-size:.78rem">🗞️ ${esc(n.source_name||'')}</span>${n.location?`<span style="color:var(--gray);font-size:.78rem">📍 ${esc(n.location)}</span>`:''}
       <span style="color:var(--gray);font-size:.78rem;margin-inline-start:auto">${n.published_at?newsDate(n.published_at):''}</span>
@@ -280,9 +284,9 @@ function newsCard(n,admin){
     <div id="nb-${n.id}" style="display:none;white-space:pre-wrap;line-height:1.95;margin:8px 0">${esc(n.body||'')}</div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px">
       ${n.body?`<button class="btn btn-sm" style="width:auto" onclick="toggleNews('${n.id}',this)">اقرأ الخبر كاملاً</button>`:''}
-      ${n.source_url?`<a class="btn btn-sm" style="width:auto;text-decoration:none" href="${safeUrl(n.source_url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}
+      ${n.source_url?`<a class="btn btn-sm" style="width:auto;text-decoration:none" href="${esc(safeUrl(n.source_url))}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}
       <span style="color:var(--gray);font-size:.72rem">${n.is_ai?'🤖 جُمِع آلياً':'✍️ يدوي'}</span>
-      ${admin?`<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="btn btn-sm" style="width:auto" onclick="editNews('${n.id}')">✏️</button><button class="btn btn-sm" style="width:auto;background:rgba(239,68,68,.12);color:var(--danger)" onclick="delNews('${n.id}')">🗑️</button></span>`:''}
+      ${admin?`<span style="margin-inline-start:auto;display:flex;gap:6px"><button class="btn btn-sm" style="width:auto" aria-label="تعديل الخبر" title="تعديل" onclick="editNews('${n.id}')">✏️</button><button class="btn btn-sm" style="width:auto;background:rgba(239,68,68,.12);color:var(--danger)" aria-label="حذف الخبر" title="حذف" onclick="delNews('${n.id}')">🗑️</button></span>`:''}
     </div></article>`;
 }
 function toggleNews(id,btn){ const el=document.getElementById('nb-'+id); if(!el)return; const open=el.style.display!=='none'; el.style.display=open?'none':'block'; btn.textContent=open?'اقرأ الخبر كاملاً':'إخفاء'; }
@@ -306,9 +310,15 @@ async function submitNews(){
 async function delNews(id){ if(!confirm('حذف هذا الخبر؟'))return; try{ await Athar.deleteNews(id); go('sudannews'); }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); } }
 async function doRefreshNews(btn){
   const s=document.getElementById('nw-refresh-status'); if(btn)btn.disabled=true;
-  try{ s.textContent='… جارِ جلب الأخبار من المصادر'; await Athar.refreshNews();
+  try{
+    const before=(await Athar.sudanNews(1).catch(()=>[]))[0];
+    s.textContent='… جارِ جلب الأخبار من المصادر';
+    await Athar.refreshNews();
     await new Promise(r=>setTimeout(r,9000));
-    s.textContent='✓ تم التحديث'; go('sudannews');
+    const after=(await Athar.sudanNews(1).catch(()=>[]))[0];
+    const added = after && (!before || after.id!==before.id);
+    s.textContent = added ? '✓ وصلت أخبار جديدة' : '✓ تم الفحص — لا جديد حالياً';
+    go('sudannews');
   }catch(e){ s.textContent='تعذّر: '+(e.message||e); if(btn)btn.disabled=false; }
 }
 /* ----- ملفي ----- */
@@ -320,8 +330,8 @@ async function saveProfile(){
     s.textContent='… جارِ الحفظ';
     await Athar.updateMyProfile({ full_name:name, role_title:document.getElementById('pf-title').value.trim()||null, bio:document.getElementById('pf-bio').value.trim()||null, avatar_url:document.getElementById('pf-avatar').value.trim()||null });
     state.name=name;
-    document.getElementById('avatar').textContent=(name||'ض')[0];
-    document.getElementById('avatar').style.background=avColor(name);
+    state.avatar_url=document.getElementById('pf-avatar').value.trim()||null;
+    setTopAvatar(name,state.avatar_url);
     s.style.color='var(--ok,#16a34a)'; s.textContent='✓ تم الحفظ';
   }catch(e){ s.style.color='var(--danger)'; s.textContent='تعذّر: '+(e.message||e); }
 }
@@ -346,7 +356,7 @@ function dirCard(m){
   const role=m.app_role==='platform_admin'?'أدمن المؤسسة':m.app_role==='office_admin'?'أدمن مكتب':'عضو';
   const s=((m.full_name||'')+' '+(m.offices?m.offices.name_ar:'')+' '+role+' '+(m.role_title||'')).toLowerCase();
   return `<div class="card" data-s="${esc(s)}" style="display:flex;gap:14px;align-items:flex-start">
-    <div style="width:46px;height:46px;border-radius:50%;background:${esc(color)};color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:1.1rem">${esc(init)}</div>
+    ${avatarEl(m.avatar_url,init,color,46)}
     <div style="flex:1;min-width:0">
       <div style="font-weight:800">${esc(m.full_name||'—')}</div>
       <div style="color:var(--gray);font-size:.84rem">${role}${m.role_title?' · '+esc(m.role_title):''}</div>
@@ -439,14 +449,19 @@ async function doAuth(){
       const r=await Athar.signUp(email,pass,name);
       if(r.session){                                    // تأكيد معطّل → دخول مباشر (مع إعادة محاولة إن تأخّر إنشاء الملف)
         let ok=false;
-        for(let i=0;i<4&&!ok;i++){ ok=await enterApp(i<3); if(!ok&&i<3) await new Promise(res=>setTimeout(res,700)); }
+        for(let i=0;i<4&&!ok;i++){
+          const res=await enterApp(i<3);
+          if(res==='pending'){ reset(); return; }        // الحساب قيد المراجعة — الرسالة ظاهرة، لا تُكرّر المحاولة
+          ok=(res===true);
+          if(!ok&&i<3) await new Promise(r2=>setTimeout(r2,700));
+        }
         if(!ok) reset(); return;
       }
       showErr('تم إنشاء حسابك ✅ سجّل الدخول الآن — سيُفعّل بعد موافقة الأدمن.');
       toggleMode(); reset(); return;
     }
     await Athar.signIn(email,pass);
-    const ok=await enterApp(); if(!ok) reset();
+    const res=await enterApp(); if(res!==true) reset();
   }catch(e){
     let m=e.message||'تعذّر الدخول';
     if(/not confirmed/i.test(m)) m='لم تؤكّد بريدك بعد — افتح رابط التأكيد في إيميلك ثم حاول.';
@@ -466,15 +481,15 @@ async function enterApp(restore){
     showErr('حسابك قيد المراجعة من الأدمن ⏳ — ستدخل بعد الموافقة.');
     document.getElementById('app').classList.add('hidden');
     document.getElementById('login').classList.remove('hidden');
-    await Athar.signOut(); return false;
+    await Athar.signOut(); return 'pending';
   }
   state.id=p.id; state.name=p.full_name; state.role=p.app_role||'member';
   state.office_id=p.office_id; state.team=p.offices?p.offices.name_ar:'بدون مكتب'; state.office_slug=p.offices?p.offices.slug:null;
+  state.avatar_url=p.avatar_url||null;
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('teambadge').textContent=state.team;
-  document.getElementById('avatar').textContent=(state.name||'ض')[0];
-  document.getElementById('avatar').style.background=avColor(state.name);
+  setTopAvatar(state.name,state.avatar_url);
   const isAdmin=(state.role==='platform_admin');
   const canReview=(state.role==='platform_admin'||state.role==='office_admin');
   document.querySelector('[data-p=admin]').style.display=isAdmin?'flex':'none';
@@ -502,6 +517,7 @@ const TITLES={home:'الرئيسية',sudannews:'أخبار السودان',noti
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
+  if(p!=='mroom' && window._mroomSub){ try{ sb.removeChannel(window._mroomSub); }catch(e){} window._mroomSub=null; }
   document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active',n.dataset.p===p));
   document.getElementById('pagetitle').textContent=TITLES[p];
   const c=document.getElementById('content');
@@ -515,6 +531,7 @@ const canEdit=()=>state.role==='platform_admin'||state.role==='office_admin';
 const PAGES={
 notif: async()=>{
   const list=await Athar.notifications(50);
+  window._notifLinks=Object.fromEntries(list.map(n=>[n.id,n.link||'']));
   const unread=list.filter(n=>!n.is_read).length;
   const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',task:'📋',system:'🔔'}[t]||'🔔');
   refreshNotifBadge();
@@ -524,7 +541,7 @@ notif: async()=>{
       <button class="btn btn-sm" style="background:var(--snow)" onclick="enablePush()">🔔 فعّل تنبيهات الجوال</button>
       <span id="push-st" style="font-size:.85rem;color:var(--gray)"></span>
     </div>
-    ${list.length?list.map(n=>`<div class="card" style="margin-bottom:10px;cursor:pointer;${n.is_read?'':'border-inline-start:4px solid var(--blue)'}" onclick="openNotif('${n.id}','${esc(n.link||'')}')">
+    ${list.length?list.map(n=>`<div class="card" style="margin-bottom:10px;cursor:pointer;${n.is_read?'':'border-inline-start:4px solid var(--blue)'}" onclick="openNotif('${n.id}')">
       <div style="display:flex;gap:14px;align-items:flex-start">
         <div style="font-size:1.5rem;line-height:1">${ic(n.type)}</div>
         <div style="flex:1">
@@ -700,7 +717,7 @@ home: async()=>{
   const mtgs=(await Athar.meetings()).filter(m=>(new Date(m.starts_at).getTime()+(m.duration_min||60)*60000)>=Date.now()).slice(0,3);
   const mtgRow=m=>{ const r=rel(m.starts_at,m.duration_min); const live=r.state==='live'; return `<div class="log-row"><span style="cursor:pointer" onclick="go('meetings')">📅 ${esc(m.title)}</span><span class="tag" style="margin-inline-start:auto;${live?'background:var(--coral);color:#fff':'background:rgba(45,108,223,.12);color:var(--blue)'}">${live?'● مباشر الآن':r.txt+' · '+fmtSD(m.starts_at)}</span></div>`; };
   let news=[]; try{ news=await Athar.sudanNews(4); }catch(e){}
-  const newsRow=n=>`<div class="log-row" style="cursor:pointer;gap:10px;align-items:center" onclick="go('sudannews')">${n.image_url?`<img src="${safeUrl(n.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none">`:'<span style="flex:none">🗞️</span>'}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(n.headline)}</span><span class="tag t-gray" style="flex:none">${esc(n.source_name||'')}</span></div>`;
+  const newsRow=n=>`<div class="log-row" style="cursor:pointer;gap:10px;align-items:center" onclick="go('sudannews')">${n.image_url?`<img src="${esc(safeUrl(n.image_url))}" alt="" loading="lazy" onerror="this.style.display='none'" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex:none">`:'<span style="flex:none">🗞️</span>'}<span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(n.headline)}</span><span class="tag t-gray" style="flex:none">${esc(n.source_name||'')}</span></div>`;
   return `<div class="page">
     <h3 class="ptitle">أهلاً ${esc(state.name)} 👋</h3><p class="psub">${esc(state.team)} · ${state.role==='platform_admin'?'أدمن المؤسسة':state.role==='office_admin'?'أدمن المكتب':'عضو'}</p>
     ${(!state.office_id&&state.role==='member')?'<div class="card" style="border-color:var(--warn);margin:14px 0;color:var(--gray)">⏳ لم يتم تعيينك لمكتب بعد — تواصل مع الأدمن ليضيفك لمكتبك، وبعدها تظهر هنا منشورات وفريق مكتبك. المحادثات تعمل معك الآن بشكل طبيعي.</div>':''}
@@ -719,7 +736,7 @@ home: async()=>{
 team: async()=>{
   const team=state.office_id?await Athar.teamOf(state.office_id):[];
   return `<div class="page"><h3 class="ptitle">فريق ${esc(state.team)}</h3><p class="psub">${team.length} أعضاء</p>
-    <div class="grid g2">${team.map(m=>`<div class="member"><div class="av" style="background:${avColor(m.full_name)}">${esc((m.full_name||'ع')[0])}</div><div><div class="nm">${esc(m.full_name)}</div><div class="rl">${esc(m.role_title||'عضو')}</div></div><span class="tag t-blue" style="margin-inline-start:auto">${m.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></div>`).join('')||'<div class="card" style="color:var(--gray)">لا أعضاء في مكتبك بعد.</div>'}</div></div>`;
+    <div class="grid g2">${team.map(m=>`<div class="member"><div class="av" style="background:${avColor(m.full_name)};position:relative;overflow:hidden">${esc((m.full_name||'ع')[0])}${m.avatar_url&&/^https?:\/\//i.test(m.avatar_url)?`<img src="${esc(safeUrl(m.avatar_url))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}</div><div style="min-width:0;overflow:hidden"><div class="nm">${esc(m.full_name)}</div><div class="rl">${esc(m.role_title||'عضو')}</div></div><span class="tag t-blue" style="margin-inline-start:auto">${m.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></div>`).join('')||'<div class="card" style="color:var(--gray)">لا أعضاء في مكتبك بعد.</div>'}</div></div>`;
 },
 posts: async()=>{
   const editor=state.role==='platform_admin'||state.office_slug==='media';   // محرّر الأخبار: أدمن المؤسسة أو مكتب الإعلام
