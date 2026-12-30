@@ -163,6 +163,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
         <h2 id="pagetitle">الرئيسية</h2>
       </div>
       <div class="who">
+        <a href="#" id="live-pill" onclick="go('meetings');return false" title="اجتماع مباشر الآن" style="display:none;align-items:center;gap:6px;background:var(--coral);color:#fff;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:800;text-decoration:none">● مباشر</a>
         <span class="badge" id="teambadge">—</span>
         <button class="ttgl" id="bellBtn" aria-label="الإشعارات" title="الإشعارات" style="position:relative" onclick="go('notif')">🔔<span class="nbadge" id="bell-count"></span></button>
         <button class="ttgl" id="themeBtn" aria-label="تغيير الثيم" title="تغيير الثيم" onclick="toggleTheme()">🌙</button>
@@ -206,6 +207,7 @@ async function refreshBadges(){
   }catch(e){}
 }
 async function refreshNotifBadge(){ try{ const n=await Athar.unreadCount(); setBadge('bell-count',n); setBadge('nb-notif',n); }catch(e){} }
+async function refreshLivePill(){ const pill=document.getElementById('live-pill'); if(!pill)return; try{ const ms=await Athar.meetings(); const live=ms.some(m=>rel(m.starts_at,m.duration_min).state==='live'); pill.style.display=live?'inline-flex':'none'; }catch(e){} }
 async function openNotif(id,link){
   try{ await Athar.markRead(id); }catch(e){}
   refreshNotifBadge();
@@ -247,7 +249,7 @@ function mtgCard(m,rs,myStat){
     <div style="font-weight:800;font-size:1.05rem">${esc(m.title)} ${badge}</div>
     ${m.description?`<div style="color:var(--gray);font-size:.9rem;margin-top:4px">${esc(m.description)}</div>`:''}
     <div style="color:var(--gray);font-size:.84rem;margin-top:6px">🕗 ${fmtSD(m.starts_at)} · ${m.duration_min||60} دقيقة</div>
-    <div style="color:var(--gray);font-size:.82rem;margin-top:3px">${scope} · ${plat.i} ${plat.n} · مضيفه ${host} · ${going} بيحضروا</div>
+    <div style="color:var(--gray);font-size:.82rem;margin-top:3px">${scope} · ${plat.i} ${plat.n}${m.recurrence==='weekly'?' · 🔁 أسبوعي':m.recurrence==='monthly'?' · 🔁 شهري':''} · مضيفه ${host} · ${going} بيحضروا</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
       ${(m.join_url&&!past)?(canJoinM(m)?`<a class="btn btn-sm btn-primary" style="width:auto" href="${esc(safeUrl(m.join_url))}" target="_blank" rel="noopener">${plat.i} انضم</a>`:`<span class="btn btn-sm" style="background:var(--snow);color:var(--gray);width:auto">انضم (يفتح قرب الموعد)</span>`):''}
       ${m.has_room?`<button class="btn btn-sm" style="background:var(--snow);width:auto" onclick="openMeetingRoom('${m.id}')">💬 غرفة الرسايل</button>`:''}
@@ -276,7 +278,7 @@ async function addMeeting(){
   const dur=parseInt(document.getElementById('mt-dur').value,10)||60;
   try{
     s.textContent='… جارِ الإنشاء';
-    await Athar.createMeeting({ title, description:document.getElementById('mt-desc').value.trim()||null, office_id, starts_at:sdLocalToUTC(when), duration_min:dur, platform:document.getElementById('mt-plat').value, join_url:url||null, has_room:room });
+    await Athar.createMeeting({ title, description:document.getElementById('mt-desc').value.trim()||null, office_id, starts_at:sdLocalToUTC(when), duration_min:dur, platform:document.getElementById('mt-plat').value, join_url:url||null, has_room:room, recurrence:(document.getElementById('mt-rec')||{}).value||'none' });
     go('meetings');
   }catch(e){ s.textContent='تعذّر: '+(e.message||e); }
 }
@@ -361,6 +363,8 @@ async function enterApp(restore){
   go('home');
   refreshBadges();
   refreshNotifBadge();
+  refreshLivePill();
+  if(!window._livePillTimer) window._livePillTimer=setInterval(refreshLivePill,60000);
   if(window._notifSub){ sb.removeChannel(window._notifSub); }
   window._notifSub=Athar.subscribeNotifications(state.id, ()=>refreshNotifBadge());
   return true;
@@ -430,7 +434,8 @@ meetings: async()=>{
         ${state.role==='platform_admin'?`<select class="inp" id="mt-office"><option value="">📣 كل المؤسسة</option>${offs.map(o=>`<option value="${o.id}">🏢 ${esc(o.name_ar)}</option>`).join('')}</select>`:`<div class="inp" style="color:var(--gray)">🏢 ${esc(state.team)} (مكتبك)</div>`}
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <input class="inp" id="mt-when" type="datetime-local" style="flex:1;min-width:180px" title="بتوقيت السودان">
-          <input class="inp" id="mt-dur" type="number" min="15" step="15" value="60" style="width:130px" title="المدة بالدقائق">
+          <input class="inp" id="mt-dur" type="number" min="15" step="15" value="60" style="width:110px" title="المدة بالدقائق">
+          <select class="inp" id="mt-rec" style="width:140px" title="التكرار"><option value="none">مرة واحدة</option><option value="weekly">أسبوعي</option><option value="monthly">شهري</option></select>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <select class="inp" id="mt-plat" style="width:160px"><option value="zoom">🎥 Zoom</option><option value="instagram">📸 إنستغرام</option><option value="whatsapp">💬 واتساب</option><option value="meet">🎦 Google Meet</option><option value="other">🔗 رابط آخر</option></select>
