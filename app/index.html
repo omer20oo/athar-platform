@@ -88,6 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--gray);font-size:.82rem}
 .inp{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-weight:700;margin-bottom:10px}
+.pflbl{display:block;font-size:.82rem;font-weight:800;color:var(--gray);margin:2px 0 5px}
 .log-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .meter{height:12px;background:var(--snow);border-radius:999px;overflow:hidden}
@@ -148,6 +149,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div class="navitem" data-p="tasks"><span class="i">📋</span> المهام</div>
     <div class="navitem" data-p="team"><span class="i">👥</span> الفريق</div>
     <div class="navitem" data-p="directory"><span class="i">📇</span> دليل الأعضاء</div>
+    <div class="navitem" data-p="profile"><span class="i">👤</span> ملفي</div>
     <div class="navitem" data-p="posts"><span class="i">📰</span> منشورات المكتب</div>
     <div class="navitem" data-p="forum"><span class="i">💬</span> المنتدى</div>
     <div class="navitem" data-p="chat"><span class="i">⚡</span> المحادثات</div>
@@ -179,7 +181,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=17"></script>
+<script src="../assets/supa.js?v=18"></script>
 <script src="../assets/push.js?v=4"></script>
 <script>
 const state={id:null,name:'',team:'',office_id:null,role:'member'};
@@ -258,6 +260,20 @@ async function doSearch(){
       sec('👤 أعضاء', r.members, u=>row(`go('directory')`, `<b>${esc(u.full_name)}</b> <span class="tag t-gray">${u.offices?esc(u.offices.name_ar):''}</span>`));
     box.innerHTML=html||'<div style="color:var(--gray)">لا نتائج لـ «'+esc(q)+'».</div>';
   }catch(e){ box.innerHTML='<div style="color:var(--gray)">تعذّر البحث.</div>'; }
+}
+/* ----- ملفي ----- */
+async function saveProfile(){
+  const s=document.getElementById('pf-status');
+  const name=document.getElementById('pf-name').value.trim();
+  if(!name){ s.textContent='الاسم مطلوب'; return; }
+  try{
+    s.textContent='… جارِ الحفظ';
+    await Athar.updateMyProfile({ full_name:name, role_title:document.getElementById('pf-title').value.trim()||null, bio:document.getElementById('pf-bio').value.trim()||null, avatar_url:document.getElementById('pf-avatar').value.trim()||null });
+    state.name=name;
+    document.getElementById('avatar').textContent=(name||'ض')[0];
+    document.getElementById('avatar').style.background=avColor(name);
+    s.style.color='var(--ok,#16a34a)'; s.textContent='✓ تم الحفظ';
+  }catch(e){ s.style.color='var(--danger)'; s.textContent='تعذّر: '+(e.message||e); }
 }
 /* ----- المهام ----- */
 async function addTask(){
@@ -432,7 +448,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',profile:'ملفي',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -512,6 +528,29 @@ search: async()=>{
   return `<div class="page"><h3 class="ptitle">بحث 🔎</h3><p class="psub">في المنشورات والاجتماعات والمواضيع والملفات والأعضاء</p>
     <input class="inp" id="gs-q" placeholder="اكتب كلمة للبحث (حرفين على الأقل)…" oninput="runSearch()" style="margin-bottom:16px">
     <div id="gs-res"><div style="color:var(--gray)">ابدأ الكتابة للبحث…</div></div></div>`;
+},
+profile: async()=>{
+  const p=await Athar.myProfile()||{};
+  const roleTxt=p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو';
+  const off=p.offices?esc(p.offices.name_ar):'بدون مكتب';
+  return `<div class="page"><h3 class="ptitle">ملفي 👤</h3><p class="psub">بياناتك كما تظهر في دليل الأعضاء وفريق مكتبك</p>
+    <div class="card" style="max-width:620px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="av" style="width:52px;height:52px;font-size:1.3rem;background:${avColor(p.full_name)}">${esc((p.full_name||'ع')[0])}</div>
+        <div><div style="font-weight:800">${esc(p.full_name||'')}</div><div style="color:var(--gray);font-size:.85rem">${roleTxt} · 🏢 ${off}</div></div>
+      </div>
+      <label class="pflbl">الاسم الكامل</label>
+      <input class="inp" id="pf-name" value="${esc(p.full_name||'')}" placeholder="اسمك الكامل">
+      <label class="pflbl">المسمّى / الدور</label>
+      <input class="inp" id="pf-title" value="${esc(p.role_title||'')}" placeholder="مثال: منسّق مشاريع">
+      <label class="pflbl">نبذة</label>
+      <textarea class="inp" id="pf-bio" rows="3" placeholder="سطر أو سطرين عنك">${esc(p.bio||'')}</textarea>
+      <label class="pflbl">رابط صورة (اختياري)</label>
+      <input class="inp" id="pf-avatar" value="${esc(p.avatar_url||'')}" placeholder="https://...">
+      <div style="color:var(--gray);font-size:.78rem;margin:6px 0 12px">الدور والمكتب والحالة يحدّدها الأدمن — لا يمكن تغييرها من هنا.</div>
+      <button class="btn btn-primary" style="width:auto" onclick="saveProfile()">حفظ</button>
+      <span id="pf-status" style="margin-inline-start:10px;font-size:.85rem;color:var(--gray)"></span>
+    </div></div>`;
 },
 tasks: async()=>{
   const admin=state.role==='platform_admin';

@@ -215,6 +215,14 @@ window.Athar = {
       .eq('is_active', true).order('full_name');
     return data || [];
   },
+  // ----- ملفي الشخصي (الحقول الحساسة محميّة بـ trigger) -----
+  async updateMyProfile(p) {
+    const u = (await sb.auth.getUser()).data.user;
+    const patch = {};
+    ['full_name', 'role_title', 'bio', 'avatar_url'].forEach(k => { if (k in p) patch[k] = p[k]; });
+    const { error } = await sb.from('profiles').update(patch).eq('id', u.id);
+    if (error) throw error;
+  },
   // ----- الإشعارات الداخلية -----
   async notifications(limit = 30) {
     const { data } = await sb.from('notifications').select('*')
