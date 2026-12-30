@@ -19,6 +19,14 @@ window.Athar = {
     return data;
   },
   async signOut() { await sb.auth.signOut(); },
+  async sendPasswordReset(email, redirectTo) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, redirectTo ? { redirectTo } : undefined);
+    if (error) throw error;
+  },
+  async updatePassword(newPassword) {
+    const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  },
   async session() { return (await sb.auth.getSession()).data.session; },
   async myProfile() {
     // getSession() يقرأ الجلسة المحفوظة محلياً (ويجدّدها عند اللزوم) بلا طلب شبكة يفشل

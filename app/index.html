@@ -171,7 +171,22 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div id="login-err" role="alert" style="color:var(--danger);font-size:.85rem;margin-bottom:10px;display:none"></div>
     <button class="btn btn-primary" id="btn-auth" type="submit">دخول</button>
     </form>
+    <div class="note" id="forgot-row"><a id="forgot-link" style="color:var(--blue);cursor:pointer" onclick="toggleForgot()">نسيت كلمة السر؟</a></div>
     <div class="note">ليس لديك حساب؟ <a id="toggle-mode" style="color:var(--blue);cursor:pointer" onclick="toggleMode()">أنشئ حساباً</a></div>
+  </div>
+</div>
+
+<div id="recovery" class="hidden">
+  <div class="login-card">
+    <img src="../assets/img/logo-light.png" alt="أثر">
+    <h1>كلمة سر جديدة</h1>
+    <p>اكتب كلمة السر الجديدة لحسابك</p>
+    <form id="recform" onsubmit="setNewPassword();return false;">
+    <div class="field"><label for="rec-pass">كلمة السر الجديدة</label><input id="rec-pass" type="password" autocomplete="new-password" placeholder="٨ أحرف على الأقل"></div>
+    <div class="field"><label for="rec-pass2">تأكيد كلمة السر</label><input id="rec-pass2" type="password" autocomplete="new-password" placeholder="أعد كتابتها"></div>
+    <div id="rec-err" role="alert" style="color:var(--danger);font-size:.85rem;margin-bottom:10px;display:none"></div>
+    <button class="btn btn-primary" id="btn-rec" type="submit">حفظ كلمة السر والدخول</button>
+    </form>
   </div>
 </div>
 
@@ -219,7 +234,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js?v=1"></script>
-<script src="../assets/supa.js?v=24"></script>
+<script src="../assets/supa.js?v=25"></script>
 <script src="../assets/push.js?v=5"></script>
 <script src="../assets/onboard.js?v=3"></script>
 <script>
@@ -241,7 +256,7 @@ const safeCol=c=>/^#[0-9a-fA-F]{3,8}$/.test(c||'')?c:'#1E8FD5';
 function avatarEl(url,init,color,size){const px=size||46;return `<div style="width:${px}px;height:${px}px;border-radius:50%;background:${esc(color||'#2D6CDF')};color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:${px>40?'1.1rem':'.95rem'};position:relative;overflow:hidden">${esc((init||'؟'))}${url&&/^https?:\/\//i.test(url)?`<img src="${esc(safeUrl(url))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}</div>`;}
 function setTopAvatar(name,url){const a=document.getElementById('avatar');if(!a)return;a.style.background=avColor(name);a.style.position='relative';a.style.overflow='hidden';a.innerHTML=esc((name||'ض')[0])+(url&&/^https?:\/\//i.test(url)?`<img src="${esc(safeUrl(url))}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:'');}
 const when=d=>new Date(d).toLocaleString('ar',{dateStyle:'short',timeStyle:'short'});
-let signupMode=false;
+let signupMode=false, forgotMode=false;
 
 function applyTheme(t){t=(t==='dark')?'dark':'light';document.documentElement.setAttribute('data-theme',t);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t==='dark')?'#0B1F30':'#0E3A5C';const tb=document.getElementById('themeBtn');if(tb)tb.textContent=(t==='dark')?'☀️':'🌙';try{localStorage.setItem('athar_theme',t);}catch(e){}}
 function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';applyTheme(cur==='dark'?'light':'dark');}
@@ -494,20 +509,38 @@ function appendMroomMsg(m){ const l=document.getElementById('mroom-list'); if(!l
 async function sendMroom(){ const inp=document.getElementById('mroom-in'); const v=(inp.value||'').trim(); if(!v)return; inp.value=''; try{ await Athar.sendMeetingMessage(window._mtg.id,v); }catch(e){ inp.value=v; alert('تعذّر الإرسال: '+(e.message||e)); } }
 
 function toggleMode(){
+  if(forgotMode) toggleForgot();
   signupMode=!signupMode;
   document.getElementById('f-name').style.display=signupMode?'block':'none';
   document.getElementById('btn-auth').textContent=signupMode?'إنشاء حساب':'دخول';
   document.getElementById('toggle-mode').textContent=signupMode?'لديك حساب؟ دخول':'أنشئ حساباً';
 }
+function toggleForgot(){
+  forgotMode=!forgotMode;
+  if(forgotMode && signupMode){ signupMode=false; document.getElementById('toggle-mode').textContent='أنشئ حساباً'; }
+  const hide=el=>document.getElementById(el);
+  hide('f-name').style.display='none';
+  hide('in-pass').closest('.field').style.display=forgotMode?'none':'block';
+  hide('btn-auth').textContent=forgotMode?'أرسل رابط الاستعادة':'دخول';
+  hide('forgot-link').textContent=forgotMode?'← رجوع لتسجيل الدخول':'نسيت كلمة السر؟';
+  document.getElementById('login-err').style.display='none';
+}
 function showErr(m){const e=document.getElementById('login-err');e.textContent=m;e.style.display='block';}
+function showOk(m){const e=document.getElementById('login-err');e.textContent=m;e.style.color='var(--ok)';e.style.display='block';setTimeout(()=>{e.style.color='var(--danger)';},6000);}
 
 async function doAuth(){
   const email=document.getElementById('in-email').value.trim();
   const pass=document.getElementById('in-pass').value;
   const name=document.getElementById('in-name').value.trim();
   const btn=document.getElementById('btn-auth');btn.disabled=true;btn.textContent='…';
-  const reset=()=>{btn.disabled=false;btn.textContent=signupMode?'إنشاء حساب':'دخول';};
+  const reset=()=>{btn.disabled=false;btn.textContent=forgotMode?'أرسل رابط الاستعادة':signupMode?'إنشاء حساب':'دخول';};
   try{
+    if(forgotMode){
+      if(!email){ showErr('اكتب بريدك الإلكتروني'); reset(); return; }
+      await Athar.sendPasswordReset(email, location.origin+'/app/');
+      showOk('أرسلنا رابط استعادة كلمة السر إلى بريدك ✅ افتحه من نفس الجهاز.');
+      reset(); return;
+    }
     if(signupMode){
       if(!name) throw new Error('اكتب اسمك');
       const r=await Athar.signUp(email,pass,name);
@@ -531,6 +564,8 @@ async function doAuth(){
     if(/not confirmed/i.test(m)) m='لم تؤكّد بريدك بعد — افتح رابط التأكيد في إيميلك ثم حاول.';
     else if(/Invalid login/i.test(m)) m='البريد أو كلمة السر غير صحيحة.';
     else if(/already registered|already exists/i.test(m)){ m='هذا البريد مسجّل — سجّل الدخول بدلاً من إنشاء حساب.'; if(signupMode) toggleMode(); }
+    else if(/invalid/i.test(m)&&/email/i.test(m)) m='البريد الإلكتروني غير صحيح.';
+    else if(/rate|too many|for security|seconds/i.test(m)) m='محاولات كثيرة — انتظر قليلاً ثم حاول ثانية.';
     else if(!/[؀-ۿ]/.test(m)) m='تعذّرت العملية — تأكد من بياناتك وحاول مرة أخرى.';
     showErr(m); reset();
   }
@@ -573,8 +608,30 @@ async function enterApp(restore){
   return true;
 }
 async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.signOut(); location.reload(); } }
+function showRecovery(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('recovery').classList.remove('hidden');
+}
+async function setNewPassword(){
+  const p1=document.getElementById('rec-pass').value, p2=document.getElementById('rec-pass2').value;
+  const e=document.getElementById('rec-err'); e.style.display='none';
+  if((p1||'').length<8){ e.textContent='كلمة السر ٨ أحرف على الأقل'; e.style.display='block'; return; }
+  if(p1!==p2){ e.textContent='كلمتا السر غير متطابقتين'; e.style.display='block'; return; }
+  const btn=document.getElementById('btn-rec'); btn.disabled=true; btn.textContent='…';
+  try{
+    await Athar.updatePassword(p1);
+    try{ history.replaceState(null,'',location.pathname); }catch(_){}
+    document.getElementById('recovery').classList.add('hidden');
+    const res=await enterApp();
+    if(res!==true){ document.getElementById('login').classList.remove('hidden'); showOk('تم تغيير كلمة السر ✅ سجّل الدخول الآن.'); }
+  }catch(err){ let m=err.message||''; if(/different from the old/i.test(m)) m='اختر كلمة سر مختلفة عن القديمة.'; else if(/at least|weak|should be|6 char|8 char/i.test(m)) m='كلمة السر ضعيفة — اجعلها أطول.'; else if(/expired|invalid|token/i.test(m)) m='انتهت صلاحية رابط الاستعادة — اطلب رابطاً جديداً.'; else if(!/[؀-ۿ]/.test(m)) m='تعذّر الحفظ، حاول ثانية.'; e.textContent=m; e.style.display='block'; btn.disabled=false; btn.textContent='حفظ كلمة السر والدخول'; }
+}
+let _recovering=/type=recovery/.test(location.hash);
+try{ sb.auth.onAuthStateChange((event)=>{ if(event==='PASSWORD_RECOVERY'){ _recovering=true; showRecovery(); } }); }catch(_){}
 (async()=>{
-  if(!(await Athar.session())) return;        // لا جلسة محفوظة → تبقى شاشة الدخول
+  if(_recovering){ showRecovery(); return; }   // رابط استعادة كلمة السر → لا تدخل مباشرة، اطلب كلمة سر جديدة
+  if(!(await Athar.session())) return;          // لا جلسة محفوظة → تبقى شاشة الدخول
   let ok=false;
   for(let i=0;i<4 && !ok;i++){ ok=await enterApp(true); if(!ok) await new Promise(r=>setTimeout(r,700)); }
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
