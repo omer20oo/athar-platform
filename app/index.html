@@ -434,7 +434,7 @@ const PAGES={
 notif: async()=>{
   const list=await Athar.notifications(50);
   const unread=list.filter(n=>!n.is_read).length;
-  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',system:'🔔'}[t]||'🔔');
+  const ic=t=>({post:'📰',reply:'💬',join:'📝',contact:'✉️',meeting:'📅',system:'🔔'}[t]||'🔔');
   refreshNotifBadge();
   return `<div class="page"><h3 class="ptitle">الإشعارات 🔔</h3><p class="psub">${unread?unread+' غير مقروء':'كل شي مقروء'}</p>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px">
@@ -525,9 +525,12 @@ mroom: async()=>{
 home: async()=>{
   const posts=await Athar.officePosts(state.office_id);
   const team=state.office_id?await Athar.teamOf(state.office_id):[];
+  const mtgs=(await Athar.meetings()).filter(m=>(new Date(m.starts_at).getTime()+(m.duration_min||60)*60000)>=Date.now()).slice(0,3);
+  const mtgRow=m=>{ const r=rel(m.starts_at,m.duration_min); const live=r.state==='live'; return `<div class="log-row"><span style="cursor:pointer" onclick="go('meetings')">📅 ${esc(m.title)}</span><span class="tag" style="margin-inline-start:auto;${live?'background:var(--coral);color:#fff':'background:rgba(45,108,223,.12);color:var(--blue)'}">${live?'● مباشر الآن':r.txt+' · '+fmtSD(m.starts_at)}</span></div>`; };
   return `<div class="page">
     <h3 class="ptitle">أهلاً ${esc(state.name)} 👋</h3><p class="psub">${esc(state.team)} · ${state.role==='platform_admin'?'أدمن المؤسسة':state.role==='office_admin'?'أدمن المكتب':'عضو'}</p>
     ${(!state.office_id&&state.role==='member')?'<div class="card" style="border-color:var(--warn);margin:14px 0;color:var(--gray)">⏳ لم يتم تعيينك لمكتب بعد — تواصل مع الأدمن ليضيفك لمكتبك، وبعدها تظهر هنا منشورات وفريق مكتبك. المحادثات تعمل معك الآن بشكل طبيعي.</div>':''}
+    ${mtgs.length?`<div class="card" style="margin-bottom:20px"><h4 style="margin-bottom:12px">📅 اجتماعاتك القادمة</h4>${mtgs.map(mtgRow).join('')}</div>`:''}
     <div class="grid g4" style="margin-bottom:20px">
       <div class="card stat"><div class="ic">👥</div><div class="n">${team.length}</div><div class="l">أعضاء المكتب</div></div>
       <div class="card stat"><div class="ic">📰</div><div class="n">${posts.length}</div><div class="l">منشورات المكتب</div></div>
