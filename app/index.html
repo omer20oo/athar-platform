@@ -191,6 +191,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
     <div class="navitem" data-p="forum"><span class="i">💬</span> المنتدى</div>
     <div class="navitem" data-p="chat"><span class="i">⚡</span> المحادثات</div>
     <div class="navitem" data-p="files"><span class="i">📎</span> الملفات</div>
+    <div class="navitem" data-p="support"><span class="i">🎫</span> الدعم الفني<span class="nbadge" id="nb-support"></span></div>
     <div class="nav-sep">الإدارة</div>
     <div class="navitem" data-p="joins"><span class="i">📝</span> طلبات الانضمام<span class="nbadge" id="nb-joins"></span></div>
     <div class="navitem" data-p="inbox"><span class="i">✉️</span> رسائل التواصل<span class="nbadge" id="nb-inbox"></span></div>
@@ -222,7 +223,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 <script src="../assets/push.js?v=5"></script>
 <script src="../assets/onboard.js?v=3"></script>
 <script>
-const state={id:null,name:'',team:'',office_id:null,role:'member'};
+const state={id:null,name:'',team:'',office_id:null,role:'member',isOwner:false};
 const AV=['#2D6CDF','#FF6B35','#10B981','#8B5CF6','#EF4444','#0EA5E9','#F59E0B'];
 // الاجتماعات: توقيت السودان ثابت (UTC+2، بلا توقيت صيفي)
 const SD_TZ='Africa/Khartoum';
@@ -251,6 +252,7 @@ async function refreshBadges(){
     const canReview=(state.role==='platform_admin'||state.role==='office_admin');
     if(canReview){ const jr=await Athar.joinRequests('pending'); setBadge('nb-joins',jr.length); }
     if(state.role==='platform_admin'){ const cm=await Athar.contactMessages('new'); setBadge('nb-inbox',cm.length); }
+    if(state.isOwner){ const oc=await Athar.openTicketsCount(); setBadge('nb-support',oc); }
   }catch(e){}
 }
 async function refreshNotifBadge(){ try{ const n=await Athar.unreadCount(); setBadge('bell-count',n); setBadge('nb-notif',n); }catch(e){} }
@@ -547,12 +549,14 @@ async function enterApp(restore){
   document.getElementById('app').classList.remove('hidden');
   document.getElementById('teambadge').textContent=state.team;
   setTopAvatar(state.name,state.avatar_url);
+  state.isOwner=await Athar.amHiddenAdmin();          // الأدمن الخفي فقط يرى لوحة الدعم الكاملة
   const isAdmin=(state.role==='platform_admin');
   const canReview=(state.role==='platform_admin'||state.role==='office_admin');
   document.querySelector('[data-p=admin]').style.display=isAdmin?'flex':'none';
   document.querySelector('[data-p=security]').style.display=isAdmin?'flex':'none';
   document.querySelector('[data-p=inbox]').style.display=isAdmin?'flex':'none';
   document.querySelector('[data-p=joins]').style.display=canReview?'flex':'none';
+  { const sn=document.querySelector('[data-p=support] .i'); if(sn && state.isOwner) sn.textContent='🛟'; }
   go('home');
   refreshBadges();
   refreshNotifBadge();
@@ -571,7 +575,7 @@ async function logout(){ if(confirm('تسجيل الخروج؟')){ await Athar.s
   // إن فشلت كل المحاولات لا نمسح الجلسة — إعادة الفتح ستحاول مجدداً
 })();
 
-const TITLES={home:'الرئيسية',sudannews:'أخبار السودان',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',profile:'ملفي',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
+const TITLES={home:'الرئيسية',sudannews:'أخبار السودان',notif:'الإشعارات',search:'بحث',meetings:'الاجتماعات',mroom:'غرفة الاجتماع',tasks:'المهام',directory:'دليل الأعضاء',profile:'ملفي',team:'الفريق',posts:'منشورات المكتب',forum:'المنتدى',thread:'الموضوع',chat:'المحادثات',files:'الملفات',support:'الدعم الفني',joins:'طلبات الانضمام',inbox:'رسائل التواصل',admin:'لوحة الأدمن',security:'الأمن السيبراني'};
 document.querySelectorAll('.navitem').forEach(n=>n.onclick=()=>{go(n.dataset.p);document.getElementById('side').classList.remove('open');});
 async function go(p){
   if(chatSub){ sb.removeChannel(chatSub); chatSub=null; }
@@ -894,6 +898,30 @@ files: async()=>{
   return `<div class="page"><h3 class="ptitle">الملفات</h3><p class="psub">${admin?'أدمن — ارفع ملفات لأي مكتب':'رفع وتنزيل مرفقات المكاتب'}</p>${up}
     <div class="grid g2">${files.map(f=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div style="font-weight:800">📎 ${esc(f.title)} ${f.is_public?'<span class="tag t-green">عام</span>':'<span class="tag t-gray">داخلي</span>'}</div><div style="color:var(--gray);font-size:.82rem">${f.offices?esc(f.offices.name_ar):''} · ${((f.size_bytes||0)/1024).toFixed(0)} ك.ب</div></div><div style="display:flex;gap:6px;align-items:center">${f.url?`<a class="btn btn-sm" style="background:var(--snow)" href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">تنزيل</a>`:'<span class="tag t-gray">غير متاح</span>'}${(canEdit()&&(f.office_id===state.office_id||state.role==='platform_admin'))?`<button class="btn btn-sm" style="background:rgba(239,68,68,.12);color:var(--danger)" onclick="delFile('${f.id}')">🗑️</button>`:''}</div></div></div>`).join('')||'<div class="card" style="color:var(--gray)">لا ملفات بعد.</div>'}</div></div>`;
 },
+support: async()=>{
+  const owner=state.isOwner;
+  if(!owner){
+    const mine=await Athar.tickets();
+    window._tickets=mine;
+    return `<div class="page"><h3 class="ptitle">الدعم الفني</h3><p class="psub">واجهت مشكلة أو عندك طلب؟ افتح تذكرة وفريق الدعم بيحلّها.</p>
+      <div class="card" style="margin-bottom:18px"><h4 style="margin-bottom:10px">+ تذكرة دعم جديدة</h4>
+        <input class="inp" id="tk-subject" placeholder="الموضوع (مثلاً: مشكلة في رفع ملف)" maxlength="160">
+        <textarea class="inp" id="tk-body" rows="4" placeholder="اشرح المشكلة أو الطلب بالتفصيل…" maxlength="4000"></textarea>
+        <button class="btn btn-primary btn-sm" onclick="submitTicket()">إرسال التذكرة</button>
+        <div id="tk-status" style="font-size:.85rem;margin-top:8px;color:var(--gray)"></div></div>
+      <h4 style="margin:6px 0 12px">تذاكري (${mine.length})</h4>
+      ${mine.length?mine.map(t=>ticketCard(t,false)).join(''):'<div class="card" style="color:var(--gray)">ما عندك تذاكر بعد.</div>'}
+    </div>`;
+  }
+  const f=window._tkFilter||'open';
+  const all=await Athar.tickets(f==='all'?null:f);
+  window._tickets=all;
+  const chip=(v,l)=>`<button class="btn btn-sm" style="background:${f===v?'var(--blue)':'var(--snow)'};color:${f===v?'#fff':'var(--ink)'}" onclick="tkFilter('${v}')">${l}</button>`;
+  return `<div class="page"><h3 class="ptitle">🛟 لوحة الدعم</h3><p class="psub">تذاكر الموظفين والزوّار — شاهد المشكلة وحُلّها</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${chip('open','مفتوحة')}${chip('in_progress','قيد المعالجة')}${chip('resolved','محلولة')}${chip('all','الكل')}</div>
+    ${all.length?all.map(t=>ticketCard(t,true)).join(''):'<div class="card" style="color:var(--gray)">لا تذاكر في هذا التصنيف.</div>'}
+  </div>`;
+},
 joins: async()=>{
   const reqs=await Athar.joinRequests();
   const pend=reqs.filter(r=>r.status==='pending');
@@ -1040,6 +1068,54 @@ async function reviewJoinReq(id,status){
 async function reviewMsg(id,status){
   try{ await Athar.reviewContact(id,status); go('inbox'); refreshBadges(); }
   catch(e){ alert('تعذّر التحديث: '+e.message); }
+}
+/* ----- الدعم الفني ----- */
+function ticketStatusTag(s){ return s==='resolved'?'<span class="tag t-green">محلولة</span>':s==='in_progress'?'<span class="tag t-amber">قيد المعالجة</span>':'<span class="tag t-blue">مفتوحة</span>'; }
+function ticketCard(t,owner){
+  const who=t.reporter_name?esc(t.reporter_name):(t.source==='visitor'?'زائر':'عضو');
+  const src=t.source==='visitor'?'<span class="tag t-gray">زائر</span>':'<span class="tag t-blue">موظف</span>';
+  return `<div class="card" style="margin-bottom:14px" id="tk-${t.id}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+      <div style="font-weight:800">${esc(t.subject||'بدون عنوان')}</div>${ticketStatusTag(t.status)}</div>
+    <div style="color:var(--gray);font-size:.84rem;margin-bottom:10px">${src} · ${who} · ${when(t.created_at)}${(owner&&t.reporter_email)?` · 📧 <a href="mailto:${esc(t.reporter_email)}" style="color:var(--blue)">${esc(t.reporter_email)}</a>`:''}</div>
+    <div style="white-space:pre-wrap;line-height:1.75;margin-bottom:12px">${esc(t.body)}</div>
+    ${owner?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      ${(t.status!=='in_progress'&&t.status!=='resolved')?`<button class="btn btn-sm" style="background:var(--snow)" onclick="tkStatus('${t.id}','in_progress')">قيد المعالجة</button>`:''}
+      ${t.status!=='resolved'?`<button class="btn btn-sm" style="background:rgba(30,158,90,.14);color:#1E9E5A" onclick="tkStatus('${t.id}','resolved')">✓ تم الحل</button>`:`<button class="btn btn-sm" style="background:var(--snow)" onclick="tkStatus('${t.id}','open')">إعادة فتح</button>`}
+    </div>`:''}
+    <button class="btn btn-sm" style="background:var(--snow)" onclick="toggleThread('${t.id}')">💬 المحادثة والرد</button>
+    <div id="thr-${t.id}" style="display:none;margin-top:12px"></div>
+  </div>`;
+}
+async function submitTicket(){
+  const subj=(document.getElementById('tk-subject').value||'').trim();
+  const body=(document.getElementById('tk-body').value||'').trim();
+  const s=document.getElementById('tk-status');
+  if(!body){ s.style.color='var(--danger)'; s.textContent='اكتب تفاصيل المشكلة أو الطلب.'; return; }
+  s.style.color='var(--gray)'; s.textContent='… جارِ الإرسال';
+  try{ await Athar.openTicket({subject:subj||null, name:state.name, body, page_url:'dashboard'}); go('support'); }
+  catch(e){ s.style.color='var(--danger)'; s.textContent='تعذّر: '+(e.message||e); }
+}
+function tkFilter(v){ window._tkFilter=v; go('support'); }
+async function tkStatus(id,status){ try{ await Athar.setTicketStatus(id,status); refreshBadges(); go('support'); }catch(e){ alert('تعذّر: '+(e.message||e)); } }
+async function toggleThread(id){
+  const el=document.getElementById('thr-'+id); if(!el)return;
+  if(el.style.display!=='none'){ el.style.display='none'; return; }
+  el.style.display='block'; el.innerHTML='<div style="color:var(--gray)">…</div>';
+  await renderThread(id,el);
+}
+async function renderThread(id,el){
+  const reps=await Athar.ticketReplies(id);
+  const rows=reps.map(r=>`<div class="msg ${r.from_support?'me':''}" style="max-width:88%"><div class="nm">${r.from_support?'الدعم':esc((r.profiles&&r.profiles.full_name)||'العضو')}</div><div class="b" style="white-space:pre-wrap">${esc(r.body)}</div></div>`).join('');
+  el.innerHTML=`<div class="msglist" style="max-height:260px;padding:12px;background:var(--snow);border-radius:12px;margin-bottom:10px">${rows||'<div style="color:var(--gray)">لا ردود بعد.</div>'}</div>
+    <div style="display:flex;gap:8px"><input class="inp" id="rp-${id}" style="margin:0" placeholder="اكتب رداً…" onkeydown="if(event.key==='Enter')sendTkReply('${id}')"><button class="btn btn-primary btn-sm" onclick="sendTkReply('${id}')">رد</button></div>`;
+  const ml=el.querySelector('.msglist'); if(ml) ml.scrollTop=ml.scrollHeight;
+}
+async function sendTkReply(id){
+  const inp=document.getElementById('rp-'+id); const v=(inp.value||'').trim(); if(!v)return;
+  inp.value='';
+  try{ await Athar.replyTicket(id,v,state.isOwner); const el=document.getElementById('thr-'+id); await renderThread(id,el); }
+  catch(e){ inp.value=v; alert('تعذّر إرسال الرد: '+(e.message||e)); }
 }
 async function activateUser(id){
   if(!confirm('الموافقة على هذا الحساب؟')) return;

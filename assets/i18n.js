@@ -5,9 +5,9 @@
 (function(){
   var SHARED={
     ar:{lang_aria:"تغيير اللغة",theme_aria:"تغيير الثيم",menu:"القائمة",nav_brand:"مؤسسة أثر",
-        nav_home:"الرئيسية",nav_offices:"المكاتب",nav_news:"الأخبار",nav_about:"عن المؤسسة",nav_contact:"تواصل",nav_join:"انضم إلينا",nav_team:"دخول الفريق"},
+        nav_home:"الرئيسية",nav_offices:"المكاتب",nav_news:"الأخبار",nav_about:"عن المؤسسة",nav_contact:"تواصل",nav_join:"انضم إلينا",nav_support:"الدعم",nav_team:"دخول الفريق"},
     en:{lang_aria:"Switch language",theme_aria:"Switch theme",menu:"Menu",nav_brand:"Athar Foundation",
-        nav_home:"Home",nav_offices:"Offices",nav_news:"News",nav_about:"About",nav_contact:"Contact",nav_join:"Join us",nav_team:"Team login"}
+        nav_home:"Home",nav_offices:"Offices",nav_news:"News",nav_about:"About",nav_contact:"Contact",nav_join:"Join us",nav_support:"Support",nav_team:"Team login"}
   };
   var P=window.PAGE_I18N||{ar:{},en:{}};
   var DICT={ar:Object.assign({},SHARED.ar,P.ar||{}),en:Object.assign({},SHARED.en,P.en||{})};

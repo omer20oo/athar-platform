@@ -408,5 +408,51 @@ window.Athar = {
   async reviewContact(id, status) {
     const { error } = await sb.from('contact_messages').update({ status }).eq('id', id);
     if (error) throw error;
+  },
+  // ----- الدعم الفني / تذاكر الدعم -----
+  async amHiddenAdmin() {
+    try { const { data } = await sb.rpc('am_i_hidden_admin'); return !!data; } catch (_) { return false; }
+  },
+  async submitVisitorTicket(p) {                      // عام (زائر) — بدون حساب
+    const { error } = await sb.from('support_tickets').insert({
+      source: 'visitor', reporter_id: null,
+      reporter_name: p.name || null, reporter_email: p.email || null,
+      subject: p.subject || null, body: p.body, page_url: p.page_url || null
+    });
+    if (error) throw error;
+  },
+  async openTicket(p) {                               // موظف
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from('support_tickets').insert({
+      source: 'staff', reporter_id: user.id,
+      reporter_name: p.name || null, subject: p.subject || null, body: p.body, page_url: p.page_url || null
+    });
+    if (error) throw error;
+  },
+  async tickets(status) {                             // RLS: الموظف يرى تذاكره، الأدمن الخفي يرى الكل
+    let q = sb.from('support_tickets').select('*').order('created_at', { ascending: false });
+    if (status) q = q.eq('status', status);
+    const { data } = await q;
+    return data || [];
+  },
+  async openTicketsCount() {
+    const { count } = await sb.from('support_tickets').select('id', { count: 'exact', head: true }).neq('status', 'resolved');
+    return count || 0;
+  },
+  async ticketReplies(ticketId) {
+    const { data } = await sb.from('support_replies').select('*, profiles(full_name)')
+      .eq('ticket_id', ticketId).order('created_at', { ascending: true });
+    return data || [];
+  },
+  async replyTicket(ticketId, body, fromSupport) {
+    const { data: { user } } = await sb.auth.getUser();
+    const { error } = await sb.from('support_replies').insert({ ticket_id: ticketId, author_id: user.id, from_support: !!fromSupport, body });
+    if (error) throw error;
+  },
+  async setTicketStatus(id, status) {
+    const patch = { status };
+    if (status === 'resolved') patch.resolved_at = new Date().toISOString();
+    const { error } = await sb.from('support_tickets').update(patch).eq('id', id);
+    if (error) throw error;
   }
 };
