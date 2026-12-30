@@ -115,7 +115,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
   .chan .c{flex:none;white-space:nowrap}
   .menu-toggle{display:flex !important}
   .topbar{padding:12px 16px}.content{padding:16px}
-  .card{overflow-x:auto}          /* الجداول تمرّر أفقياً داخل بطاقتها بدل كسر الصفحة */
+  .card:has(table){overflow-x:auto}   /* بطاقة الجدول وحدها تمرّر أفقياً، لا كل البطاقات */
   table{min-width:460px}
   .topbar h2{font-size:1.05rem}
 }
@@ -126,6 +126,13 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
   #teambadge{display:none}        /* اسم المكتب مكرّر في الرئيسية — نوفّر مساحة الشريط */
   .who .push-bell{display:none}    /* أعلى تخصيصاً من ستايل push.js المحقون */
   .ttgl,.avatar{width:42px;height:42px}
+  /* جدول الأعضاء يتحوّل لبطاقات على الجوال — كل الأعمدة تظهر بلا قصّ */
+  .memtbl,.memtbl tbody,.memtbl tr,.memtbl td{display:block;width:100%;min-width:0}
+  .memtbl tr:first-child{display:none}
+  .memtbl tr{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--snow)}
+  .memtbl td{border:0;padding:5px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.95rem}
+  .memtbl td::before{content:attr(data-label);font-weight:800;color:var(--gray);font-size:.82rem;flex:none}
+  .memtbl td .inp{max-width:62%;margin:0}
 }
 </style>
 </head>
@@ -874,7 +881,7 @@ admin: async()=>{
   const pending=(profiles||[]).filter(p=>!p.is_active);
   const pendingCard=pending.length?`<div class="card" style="margin-bottom:20px;border-color:var(--warn)">
     <h4 style="margin-bottom:12px">⏳ حسابات قيد المراجعة (${pending.length})</h4>
-    ${pending.map(p=>`<div class="log-row" style="flex-wrap:wrap;gap:8px"><span style="font-weight:800">${esc(p.full_name)}</span><select id="act-off-${p.id}" class="inp" style="max-width:190px;margin:0;padding:6px 8px;font-size:.85rem"><option value="">بدون مكتب</option>${offices.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select><button class="btn btn-primary btn-sm" style="margin-inline-start:auto" onclick="activateUser('${p.id}')">موافقة ✓</button></div>`).join('')}
+    ${pending.map(p=>`<div class="log-row" style="flex-wrap:wrap;gap:8px;align-items:center"><span style="font-weight:800;flex:1 1 100%">${esc(p.full_name)}</span><select id="act-off-${p.id}" class="inp" style="flex:1 1 150px;max-width:230px;margin:0;padding:8px"><option value="">بدون مكتب</option>${offices.map(o=>`<option value="${o.id}">${esc(o.name_ar)}</option>`).join('')}</select><button class="btn btn-primary btn-sm" style="flex:0 0 auto" onclick="activateUser('${p.id}')">موافقة ✓</button></div>`).join('')}
   </div>`:'';
   return `<div class="page"><h3 class="ptitle">لوحة الأدمن</h3><p class="psub">المكاتب والأعضاء والصلاحيات</p>
     <div class="grid g4" style="margin-bottom:20px">
@@ -893,9 +900,9 @@ admin: async()=>{
       <div style="color:var(--gray);font-size:.82rem;margin-top:8px">يُنزّل ملف CSV يُفتح في Excel مباشرة.</div>
     </div>
     ${pendingCard}
-    <div class="card"><h4 style="margin-bottom:12px">كل الأعضاء</h4><table>
+    <div class="card"><h4 style="margin-bottom:12px">كل الأعضاء</h4><table class="memtbl">
       <tr><th>الاسم</th><th>المكتب</th><th>الصلاحية</th><th>الحالة</th></tr>
-      ${(profiles||[]).map(p=>`<tr><td style="font-weight:800">${esc(p.full_name)}</td><td><select class="inp" style="max-width:160px;margin:0;padding:6px 8px;font-size:.84rem" onchange="setUserOffice('${p.id}',this.value)"><option value="">— بدون —</option>${offices.map(o=>`<option value="${o.id}" ${p.office_id===o.id?'selected':''}>${esc(o.name_ar)}</option>`).join('')}</select></td><td><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td><span class="tag ${p.is_active?'t-green':'t-amber'}">${p.is_active?'نشط':'قيد المراجعة'}</span></td></tr>`).join('')}
+      ${(profiles||[]).map(p=>`<tr><td data-label="الاسم" style="font-weight:800">${esc(p.full_name)}</td><td data-label="المكتب"><select class="inp" style="max-width:170px;margin:0;padding:6px 8px" onchange="setUserOffice('${p.id}',this.value)"><option value="">— بدون —</option>${offices.map(o=>`<option value="${o.id}" ${p.office_id===o.id?'selected':''}>${esc(o.name_ar)}</option>`).join('')}</select></td><td data-label="الصلاحية"><span class="tag t-blue">${p.app_role==='platform_admin'?'أدمن المؤسسة':p.app_role==='office_admin'?'أدمن المكتب':'عضو'}</span></td><td data-label="الحالة"><span class="tag ${p.is_active?'t-green':'t-amber'}">${p.is_active?'نشط':'قيد المراجعة'}</span></td></tr>`).join('')}
     </table></div></div>`;
 },
 security: async()=>{
