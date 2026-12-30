@@ -115,9 +115,32 @@ window.Athar = {
       .eq('channel_id', channelId).order('created_at').limit(100);
     return data || [];
   },
-  async sendMessage(channelId, authorId, body) {
-    const { error } = await sb.from('messages').insert({ channel_id: channelId, author_id: authorId, body });
+  async sendMessage(channelId, authorId, body, audioPath, audioDur) {
+    const row = { channel_id: channelId, author_id: authorId, body: body || '' };
+    if (audioPath) { row.audio_url = audioPath; row.audio_dur = audioDur || null; }
+    const { error } = await sb.from('messages').insert(row);
     if (error) throw error;
+  },
+  // ----- رسائل صوتية (مخزّن خاص + رابط موقّع) -----
+  async uploadVoice(blob) {
+    const type = blob.type || 'audio/webm';
+    const ext = /mp4|m4a|aac/.test(type) ? 'm4a' : /ogg/.test(type) ? 'ogg' : /mpeg|mp3/.test(type) ? 'mp3' : /wav/.test(type) ? 'wav' : /3gpp/.test(type) ? '3gp' : 'webm';
+    const path = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const up = await sb.storage.from('voice').upload(path, blob, { contentType: type });
+    if (up.error) throw up.error;
+    return path;
+  },
+  async voiceUrls(paths) {
+    const out = {};
+    const list = (paths || []).filter(Boolean);
+    if (!list.length) return out;
+    const { data } = await sb.storage.from('voice').createSignedUrls(list, 3600);
+    (data || []).forEach(d => { if (d && d.path && d.signedUrl) out[d.path] = d.signedUrl; });
+    return out;
+  },
+  async voiceUrl(path) {
+    const { data, error } = await sb.storage.from('voice').createSignedUrl(path, 3600);
+    if (error) throw error; return data.signedUrl;
   },
   subscribeMessages(channelId, cb) {
     return sb.channel('msg-' + channelId)

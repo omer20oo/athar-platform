@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://ycgmdzqqseabblarqwdh.supabase.co wss://ycgmdzqqseabblarqwdh.supabase.co; img-src 'self' https: data: blob:; media-src 'self' https://ycgmdzqqseabblarqwdh.supabase.co blob:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>منصّة أثر — لوحة الفرق</title>
 <link rel="stylesheet" href="../assets/theme.css?v=3">
@@ -89,12 +89,27 @@ aside{background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;
 .msg.me .nm{color:var(--coral);text-align:left}
 .composer{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line)}
 .composer input{flex:1;padding:12px 16px;border:1px solid var(--line);border-radius:999px;font-family:inherit;font-weight:700;font-size:16px}
-.composer button{border:0;background:var(--blue);color:#fff;width:46px;border-radius:50%;cursor:pointer;font-size:1.1rem}
+.composer button{border:0;background:var(--blue);color:#fff;width:46px;border-radius:50%;cursor:pointer;font-size:1.1rem;flex:none}
+.composer .micbtn{background:var(--snow);color:var(--navy)}
+.composer .micbtn.rec{background:#e23b3b;color:#fff}
+.recbar{flex:1;display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--snow);border-radius:999px}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:#e23b3b;animation:recpulse 1s infinite;flex:none}
+@keyframes recpulse{0%,100%{opacity:1}50%{opacity:.25}}
+.rec-time{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.recbar .rec-cancel{background:transparent;color:var(--gray);width:34px;font-size:1rem}
+.recbar .rec-send{background:var(--blue);color:#fff;width:auto;border-radius:999px;padding:0 16px;font-size:.92rem;font-weight:800}
+.vmsg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vaud{height:36px;max-width:230px}
+.vdur{font-size:.74rem;color:var(--gray)}
+.msg.me .vdur{color:rgba(255,255,255,.8)}
+.vstat{font-size:.72rem;color:var(--gray)}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--gray);font-size:.82rem}
 .inp{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-weight:700;font-size:16px;margin-bottom:10px}
 .pflbl{display:block;font-size:.82rem;font-weight:800;color:var(--gray);margin:2px 0 5px}
+.avup{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.avprev{width:74px;height:74px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.6rem;overflow:hidden;flex:none;position:relative}
 .log-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .meter{height:12px;background:var(--snow);border-radius:999px;overflow:hidden}
@@ -203,7 +218,7 @@ html[data-theme=dark] .ttgl .nbadge{box-shadow:0 0 0 2px var(--snow)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil" crossorigin="anonymous"></script>
 <script src="../assets/config.js"></script>
-<script src="../assets/supa.js?v=21"></script>
+<script src="../assets/supa.js?v=22"></script>
 <script src="../assets/push.js?v=5"></script>
 <script src="../assets/onboard.js?v=3"></script>
 <script>
@@ -344,6 +359,26 @@ async function doRefreshNews(btn){
   }catch(e){ s.textContent='تعذّر: '+(e.message||e); if(btn)btn.disabled=false; }
 }
 /* ----- ملفي ----- */
+async function pickAvatar(inp){
+  const f=inp.files&&inp.files[0]; if(!f){ return; }
+  if(!/^image\//.test(f.type||'')){ alert('من فضلك اختر ملف صورة.'); inp.value=''; return; }
+  const st=document.getElementById('av-status'), prev=document.getElementById('av-prev');
+  const local=URL.createObjectURL(f);
+  if(prev) prev.innerHTML=`<img src="${local}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+  if(st){ st.style.color='var(--gray)'; st.textContent='… جارِ رفع الصورة'; }
+  try{
+    const url=await Athar.uploadImage(f,'covers');
+    document.getElementById('pf-avatar').value=url;
+    if(prev) prev.innerHTML=`<img src="${esc(safeUrl(url))}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`;
+    if(st){ st.style.color='var(--ok,#16a34a)'; st.textContent='✓ تم الرفع — اضغط «حفظ» لاعتماد الصورة'; }
+  }catch(e){ if(st){ st.style.color='var(--danger)'; st.textContent='تعذّر الرفع: '+(e.message||e);} }
+  inp.value='';
+}
+function clearAvatar(){
+  const a=document.getElementById('pf-avatar'); if(a) a.value='';
+  const prev=document.getElementById('av-prev'); if(prev) prev.textContent=((state.name||'ع')[0]);
+  const st=document.getElementById('av-status'); if(st){ st.style.color='var(--gray)'; st.textContent='ستُزال الصورة عند الضغط على «حفظ».'; }
+}
 async function saveProfile(){
   const s=document.getElementById('pf-status');
   const name=document.getElementById('pf-name').value.trim();
@@ -667,8 +702,19 @@ profile: async()=>{
       <input class="inp" id="pf-title" value="${esc(p.role_title||'')}" placeholder="مثال: منسّق مشاريع">
       <label class="pflbl">نبذة</label>
       <textarea class="inp" id="pf-bio" rows="3" placeholder="سطر أو سطرين عنك">${esc(p.bio||'')}</textarea>
-      <label class="pflbl">رابط صورة (اختياري)</label>
-      <input class="inp" id="pf-avatar" value="${esc(p.avatar_url||'')}" placeholder="https://...">
+      <label class="pflbl">الصورة الشخصية</label>
+      <div class="avup">
+        <div class="avprev" id="av-prev">${p.avatar_url&&/^https?:\/\//i.test(p.avatar_url)?`<img src="${esc(safeUrl(p.avatar_url))}" alt="" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">`:esc((p.full_name||'ع')[0])}</div>
+        <div style="min-width:0">
+          <input type="file" id="av-file" accept="image/*" style="display:none" onchange="pickAvatar(this)">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-sm" style="background:var(--snow)" onclick="document.getElementById('av-file').click()">📷 اختر صورة من جهازك</button>
+            <button type="button" class="btn btn-sm" style="background:rgba(239,68,68,.1);color:var(--danger)" onclick="clearAvatar()">إزالة</button>
+          </div>
+          <div id="av-status" style="color:var(--gray);font-size:.8rem;margin-top:6px">من معرض الصور أو الكاميرا — ثم اضغط «حفظ».</div>
+        </div>
+      </div>
+      <input type="hidden" id="pf-avatar" value="${esc(p.avatar_url||'')}">
       <div style="color:var(--gray);font-size:.78rem;margin:6px 0 12px">الدور والمكتب والحالة يحدّدها الأدمن — لا يمكن تغييرها من هنا.</div>
       <button class="btn btn-primary" style="width:auto" onclick="saveProfile()">حفظ</button>
       <span id="pf-status" style="margin-inline-start:10px;font-size:.85rem;color:var(--gray)"></span>
@@ -821,7 +867,16 @@ chat: async()=>{
     ${canEdit()?`<div style="display:flex;gap:8px;margin-bottom:12px"><input id="new-chan" class="inp" style="margin:0;max-width:260px" placeholder="اسم قناة جديدة (مثلاً: # المشاريع)"><button class="btn btn-primary btn-sm" onclick="addChannel()">+ قناة</button></div>`:''}
     <div class="chat-wrap"><div class="chan" id="chanlist">${chans.map(c=>`<div class="c ${c.id===window._cur?'active':''}" data-c="${c.id}">${esc(c.name)}</div>`).join('')}</div>
     <div class="msgs"><div class="msglist" id="msglist"><div style="color:var(--gray)">…</div></div>
-    <div class="composer"><input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div></div></div></div>`;
+    <div class="composer" id="composer">
+      <button class="micbtn" id="micbtn" onclick="toggleRec()" title="رسالة صوتية" aria-label="تسجيل رسالة صوتية">🎤</button>
+      <input id="msgin" placeholder="اكتب رسالة…" onkeydown="if(event.key==='Enter')sendMsg()">
+      <button onclick="sendMsg()" aria-label="إرسال">➤</button>
+      <div class="recbar" id="recbar" style="display:none">
+        <button class="rec-cancel" onclick="cancelRec()" aria-label="إلغاء">✕</button>
+        <span class="rec-dot"></span><span class="rec-time" id="rec-time">0:00</span>
+        <button class="rec-send" onclick="stopAndSend()">إرسال ➤</button>
+      </div>
+    </div></div></div></div>`;
 },
 files: async()=>{
   const admin=state.role==='platform_admin';
@@ -1038,16 +1093,33 @@ function initChat(){
   });
   loadMsgs();
 }
+function fmtDur(s){ s=Math.max(0,s|0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function voicePlayer(src){ return `<audio class="vaud" controls preload="metadata" src="${esc(safeUrl(src))}"></audio>`; }
+function voiceBubble(me,name,src,dur,statusTxt){
+  return `<div class="msg ${me?'me':''}"><div class="nm">${esc(name)}</div><div class="b vmsg">${voicePlayer(src)}`+
+    `${dur?`<span class="vdur">${fmtDur(dur)}</span>`:''}${statusTxt?`<span class="vstat">${esc(statusTxt)}</span>`:''}</div></div>`;
+}
+function msgRow(m,signed){
+  const me=m.author_id===state.id;
+  const name=(m.profiles&&m.profiles.full_name)||(window._authors&&window._authors[m.author_id])||'عضو';
+  if(m.audio_url){
+    const src=signed&&signed[m.audio_url];
+    if(src) return voiceBubble(me,name,src,m.audio_dur,'');
+    return `<div class="msg ${me?'me':''}"><div class="nm">${esc(name)}</div><div class="b">🎤 رسالة صوتية</div></div>`;
+  }
+  return `<div class="msg ${me?'me':''}"><div class="nm">${esc(name)}</div><div class="b">${esc(m.body)}</div></div>`;
+}
 async function loadMsgs(){
   const ch=window._cur;                                     // ثبّت القناة قبل أي await
   const _ml=document.getElementById('msglist'); if(!_ml) return;
   if(!ch){_ml.innerHTML='<div style="color:var(--gray)">لا قنوات متاحة.</div>';return;}
   const msgs=await Athar.messages(ch);
+  const signed=await Athar.voiceUrls(msgs.filter(m=>m.audio_url).map(m=>m.audio_url)).catch(()=>({}));
   if(ch!==window._cur) return;                              // بدّل المستخدم القناة أثناء الجلب
   const ml=document.getElementById('msglist'); if(!ml) return;   // غادر صفحة المحادثات
   window._authors=window._authors||{};
   msgs.forEach(m=>{ if(m.profiles&&m.profiles.full_name) window._authors[m.author_id]=m.profiles.full_name; });
-  ml.innerHTML=msgs.map(m=>`<div class="msg ${m.author_id===state.id?'me':''}"><div class="nm">${esc(m.profiles?m.profiles.full_name:'عضو')}</div><div class="b">${esc(m.body)}</div></div>`).join('')||'<div style="color:var(--gray)">لا رسائل بعد.</div>';
+  ml.innerHTML=msgs.map(m=>msgRow(m,signed)).join('')||'<div style="color:var(--gray)">لا رسائل بعد.</div>';
   ml.scrollTop=ml.scrollHeight;
   if(chatSub){sb.removeChannel(chatSub);chatSub=null;}
   if(ch!==window._cur) return;                              // تأكيد أخير قبل الاشتراك (ربما غادر المستخدم)
@@ -1055,8 +1127,11 @@ async function loadMsgs(){
     if(m.author_id===state.id) return;                      // رسالتك ظهرت فوراً عند الإرسال — لا تكرّرها
     let nm=window._authors[m.author_id];
     if(!nm){ const { data:pr }=await sb.from('profiles').select('full_name').eq('id',m.author_id).single(); nm=pr?pr.full_name:'عضو'; window._authors[m.author_id]=nm; }
+    if(m.profiles) m.profiles.full_name=nm; else m.profiles={full_name:nm};
+    let signed={};
+    if(m.audio_url){ try{ signed[m.audio_url]=await Athar.voiceUrl(m.audio_url); }catch(_){} }
     const ml=document.getElementById('msglist'); if(!ml)return;
-    ml.insertAdjacentHTML('beforeend',`<div class="msg"><div class="nm">${esc(nm)}</div><div class="b">${esc(m.body)}</div></div>`);
+    ml.insertAdjacentHTML('beforeend',msgRow(m,signed));
     ml.scrollTop=ml.scrollHeight;
   });
 }
@@ -1068,6 +1143,50 @@ async function sendMsg(){
     const ml=document.getElementById('msglist');            // عرض فوري لرسالتك (لا ننتظر صدى الـrealtime)
     if(ml){ ml.insertAdjacentHTML('beforeend',`<div class="msg me"><div class="nm">${esc(state.name)}</div><div class="b">${esc(v)}</div></div>`); ml.scrollTop=ml.scrollHeight; }
   }catch(e){ i.value=v; alert('تعذّر الإرسال: '+e.message); }
+}
+/* ----- رسائل صوتية ----- */
+let mediaRec=null, recChunks=[], recStart=0, recTimer=null, recStream=null, recCancel=false, recMime='';
+function pickRecMime(){ const c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg']; for(const m of c){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m)) return m; }catch(_){} } return ''; }
+function showRecBar(on){ const r=document.getElementById('recbar'), i=document.getElementById('msgin'), mic=document.getElementById('micbtn'); if(!r)return; r.style.display=on?'flex':'none'; if(i)i.style.display=on?'none':''; if(mic){ mic.style.display=on?'none':''; mic.classList.toggle('rec',on); } }
+function recCleanup(){ if(recTimer){clearInterval(recTimer);recTimer=null;} if(recStream){ recStream.getTracks().forEach(t=>{try{t.stop();}catch(_){}}); recStream=null; } }
+function updateRecTime(){ const s=Math.floor((Date.now()-recStart)/1000); const el=document.getElementById('rec-time'); if(el)el.textContent=fmtDur(s); if(s>=120) stopAndSend(); }
+async function toggleRec(){
+  if(mediaRec&&mediaRec.state==='recording'){ stopAndSend(); return; }
+  if(!window._cur){ alert('اختر قناة أولاً.'); return; }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){ alert('جهازك أو متصفحك لا يدعم التسجيل الصوتي.'); return; }
+  try{ recStream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ alert('تعذّر الوصول للميكروفون — اسمح بالإذن من إعدادات المتصفح وحاول مجدداً.'); return; }
+  recChunks=[]; recCancel=false; recMime=pickRecMime();
+  try{ mediaRec=recMime?new MediaRecorder(recStream,{mimeType:recMime}):new MediaRecorder(recStream); }
+  catch(e){ try{ mediaRec=new MediaRecorder(recStream); recMime=''; }catch(e2){ recCleanup(); alert('تعذّر بدء التسجيل.'); return; } }
+  mediaRec.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  mediaRec.onstop=onRecStop;
+  mediaRec.start(); recStart=Date.now(); showRecBar(true);
+  recTimer=setInterval(updateRecTime,250);
+}
+function cancelRec(){ recCancel=true; if(mediaRec&&mediaRec.state!=='inactive') mediaRec.stop(); else { recCleanup(); showRecBar(false);} }
+function stopAndSend(){ recCancel=false; if(mediaRec&&mediaRec.state!=='inactive') mediaRec.stop(); }
+async function onRecStop(){
+  const dur=Math.round((Date.now()-recStart)/1000);
+  recCleanup(); showRecBar(false);
+  const chunks=recChunks; recChunks=[];
+  if(recCancel||!chunks.length) return;
+  const type=(mediaRec&&mediaRec.mimeType)||recMime||'audio/webm';
+  const blob=new Blob(chunks,{type});
+  if(blob.size<800) return;                                 // تسجيل قصير جداً
+  await sendVoice(blob,dur);
+}
+async function sendVoice(blob,dur){
+  const ch=window._cur; if(!ch) return;
+  const localUrl=URL.createObjectURL(blob);
+  const ml=document.getElementById('msglist');
+  let ph=null;
+  if(ml){ ml.insertAdjacentHTML('beforeend',voiceBubble(true,state.name,localUrl,dur,'جارِ الرفع…')); ph=ml.lastElementChild; ml.scrollTop=ml.scrollHeight; }
+  try{
+    const path=await Athar.uploadVoice(blob);
+    await Athar.sendMessage(ch,state.id,'🎤 رسالة صوتية',path,dur);
+    if(ph){ const s=ph.querySelector('.vstat'); if(s)s.remove(); }
+  }catch(e){ if(ph){ const s=ph.querySelector('.vstat'); if(s){s.textContent='تعذّر الإرسال';s.style.color='var(--danger)';} } alert('تعذّر إرسال الرسالة الصوتية: '+(e.message||e)); }
 }
 </script>
 </body>
