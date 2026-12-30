@@ -6,6 +6,13 @@
 (function () {
   'use strict';
   var LS = 'athar_onboard_v1';
+  // resolve the icon relative to THIS script's own URL, so it works both on the
+  // public site (/assets/..) and inside the dashboard (/app/ -> ../assets/..)
+  var SELF = document.currentScript;
+  var BASE = SELF && SELF.src ? SELF.src.replace(/[^/]*$/, '') : 'assets/';
+  var ICON = BASE + 'img/icon-192.png?v=2';
+  // public pages = visitors (news/forum); /app/ = staff dashboard
+  var PUBLIC = !/\/app\//.test(location.pathname || '');
   var ua = navigator.userAgent || '';
   var isIOS = (/iP(hone|ad|od)/.test(ua) && !window.MSStream) ||
               (/Macintosh/.test(ua) && typeof document !== 'undefined' && 'ontouchend' in document);
@@ -26,6 +33,8 @@
     ar: {
       title: 'ثبّت تطبيق أثر على جهازك',
       lead: 'أضِف أثر إلى شاشتك الرئيسية وفعّل الإشعارات لتصلك مهامك وأخبار المؤسسة فوراً — مثل أي تطبيق.',
+      title_pub: 'ثبّت موقع أثر كتطبيق',
+      lead_pub: 'أضِف أثر إلى شاشتك الرئيسية وفعّل الإشعارات لتصلك آخر الأخبار ومواضيع المنتدى وكل جديد فوراً — مثل أي تطبيق.',
       s1: 'التثبيت على الشاشة الرئيسية',
       s2: 'تفعيل الإشعارات',
       install: 'تثبيت التطبيق',
@@ -49,6 +58,8 @@
     en: {
       title: 'Install the Athar app',
       lead: 'Add Athar to your home screen and turn on notifications to get your tasks and updates instantly — just like an app.',
+      title_pub: 'Install Athar as an app',
+      lead_pub: 'Add Athar to your home screen and turn on notifications to get the latest news, forum topics and updates instantly — just like an app.',
       s1: 'Add to home screen',
       s2: 'Turn on notifications',
       install: 'Install app',
@@ -143,10 +154,12 @@
     var t = L(), m = ov.querySelector('.ob-modal');
     var inst = installStep(), notif = notifStep();
     var allDone = inst.ok && notif.ok;
+    var title = (PUBLIC && t.title_pub) ? t.title_pub : t.title;
+    var lead = (PUBLIC && t.lead_pub) ? t.lead_pub : t.lead;
     m.innerHTML =
       '<div class="ob-head"><button class="ob-x" aria-label="close">×</button>' +
-      '<img src="../assets/img/icon-192.png?v=2" alt="Athar">' +
-      '<h3>' + t.title + '</h3><p>' + t.lead + '</p></div>' +
+      '<img src="' + ICON + '" alt="Athar">' +
+      '<h3>' + title + '</h3><p>' + lead + '</p></div>' +
       '<div class="ob-body">' +
         '<div class="ob-step"><div class="ob-num' + (inst.ok ? ' ok' : '') + '">' + (inst.ok ? '✓' : '1') + '</div>' +
           '<div class="ob-sc"><h4>' + t.s1 + '</h4>' + inst.html + '</div></div>' +
@@ -197,10 +210,34 @@
     setTimeout(function () { if (document.getElementById('app') && !document.getElementById('app').classList.contains('hidden')) show(); }, 1300);
   }
 
+  // Visitors on the public site: prompt only once the visitor shows interest
+  // (scrolls into the page or lingers ~22s), and never nag beyond the snooze cap.
+  function maybeShowPublic() {
+    var s = state();
+    if (s.done) return;
+    if (standalone()) return;                    // already installed as an app
+    var P = window.AtharPush;
+    if (P && P.enabled && P.enabled()) { s.done = true; save(s); return; }
+    if ((s.snooze || 0) >= 3) return;            // bell stays available
+    var fired = false, tmr;
+    function go() { if (fired) return; fired = true; cleanup(); show(); }
+    function onScroll() { if ((window.scrollY || window.pageYOffset || 0) > 500) go(); }
+    function cleanup() { window.removeEventListener('scroll', onScroll); clearTimeout(tmr); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    tmr = setTimeout(go, 22000);
+  }
+
   // capture install prompt if the page didn't already; upgrade an open modal to the native Install button
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; window._deferredInstall = e; if (ov && ov.classList.contains('open')) render(); });
   window.addEventListener('appinstalled', function () { deferred = null; window._deferredInstall = null; if (ov && ov.classList.contains('open')) render(); });
   if (window._deferredInstall) deferred = window._deferredInstall;
 
-  window.AtharOnboard = { maybeShow: maybeShow, show: show };
+  window.AtharOnboard = { maybeShow: maybeShow, maybeShowPublic: maybeShowPublic, show: show };
+
+  // On the public site, arm the visitor prompt automatically. The dashboard calls
+  // maybeShow() itself from enterApp(), so don't auto-arm there.
+  if (PUBLIC) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', maybeShowPublic);
+    else maybeShowPublic();
+  }
 })();

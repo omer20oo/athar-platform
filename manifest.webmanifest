@@ -1,8 +1,8 @@
 {
-  "name": "Athar Platform",
+  "name": "Athar",
   "short_name": "Athar",
   "description": "Athar Foundation — specialized offices for a conscious, sustainable Sudan.",
-  "start_url": "./app/",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
